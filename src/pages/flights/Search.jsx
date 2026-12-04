@@ -24,6 +24,12 @@ function useOutside(ref, onClose) {
   }, [ref, onClose])
 }
 
+/* Popups: a bottom sheet on phones (an anchored popup runs off the screen there), anchored from md up. */
+const SHEET = 'fixed inset-x-0 bottom-0 z-50 max-h-[88dvh] overflow-y-auto rounded-t-3xl border border-slate-200 bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl md:absolute md:inset-x-auto md:bottom-auto md:z-30 md:mt-2 md:max-h-none md:overflow-visible md:rounded-2xl md:pb-4'
+function Backdrop({ onClose }) {
+  return <div aria-hidden="true" className="fixed inset-0 z-40 bg-navy-950/50 md:hidden" onClick={onClose} />
+}
+
 /* A big clickable card, the building block of the widget. */
 function FieldCard({ caption, children, onClick, active, className = '', id }) {
   return (
@@ -66,7 +72,7 @@ function AirportCard({ id, caption, value, onChange, compact }) {
         <span className="block truncate text-[0.82rem] text-slate-500">{value ? `${value}, ${airportName(value)}` : 'City or airport'}</span>
       </FieldCard>
       {open && (
-        <div className="absolute left-0 z-30 mt-2 w-[min(22rem,92vw)] rounded-2xl border border-slate-200 bg-white p-2 shadow-2xl">
+        <div className="absolute left-0 z-30 mt-2 w-full md:w-[22rem] rounded-2xl border border-slate-200 bg-white p-2 shadow-2xl">
           <input autoFocus className={ui.input} placeholder="Type a city, airport or code" value={text} onChange={(e) => setText(e.target.value)} aria-label={`${caption} airport`} />
           <ul className="mt-1 max-h-64 overflow-auto">
             {matches.map((a) => (
@@ -124,7 +130,7 @@ function Calendar({ value, min, onPick, from, to, range, anchor }) {
   const title = new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' })
   const canPrev = `${ym}-01` > min.slice(0, 7) + '-01'
   return (
-    <div className="w-[min(21rem,92vw)]">
+    <div className="mx-auto w-[min(21rem,100%)]">
       <div className="mb-2 flex items-center justify-between">
         <button type="button" aria-label="Previous month" disabled={!canPrev} className="grid h-9 w-9 place-items-center rounded-full hover:bg-sand disabled:opacity-30" onClick={() => shift(-1)}><ChevronLeft size={18} /></button>
         <p className="font-display font-bold text-ink">{title}</p>
@@ -183,8 +189,10 @@ function DateCard({ caption, value, min, onPick, from, to, empty, onEmpty, id, p
           </>
         )}
       </FieldCard>
+      {open && <Backdrop onClose={() => setOpen(false)} />}
       {open && (
-        <div className="absolute right-0 z-30 mt-2 rounded-2xl border border-slate-200 bg-white p-3 shadow-2xl md:left-0 md:right-auto">
+        <div className={`${SHEET} md:left-0 md:p-3`}>
+          <p className="mb-2 font-display font-bold text-ink md:hidden">{caption}</p>
           <Calendar value={value} min={min} from={from} to={to} range={range} anchor={anchor} onPick={(d) => { onPick(d); setOpen(false) }} />
         </div>
       )}
@@ -222,8 +230,10 @@ function TravellersCard({ pax, setPax, cabin, setCabin }) {
         <span className="text-[0.68rem] font-bold tracking-wide text-slate-500 uppercase">Travellers</span>
         <span className="flex items-center gap-1.5 font-display text-[1.15rem] leading-tight font-bold text-ink"><Users size={17} className="text-slate-500" /> {n}<span className="font-body text-[0.78rem] font-semibold text-slate-500">· {CABINS.find(([v]) => v === cabin)?.[1].replace('Premium economy', 'Prem. economy')}</span></span>
       </button>
+      {open && <Backdrop onClose={() => setOpen(false)} />}
       {open && (
-        <div className="absolute right-0 z-30 mt-2 w-[min(22rem,92vw)] rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl">
+        <div className={`${SHEET} md:right-0 md:w-[22rem]`}>
+          <p className="mb-1 font-display text-[1.1rem] font-bold text-ink md:hidden">Travellers &amp; class</p>
           <Counter label="Adults" hint="12 years and above" value={dPax.adults} min={1} max={9 - dPax.children} onChange={(v) => setDPax((p) => ({ ...p, adults: v, infants: Math.min(p.infants, v) }))} />
           <Counter label="Children" hint="2 – 11 years" value={dPax.children} min={0} max={9 - dPax.adults} onChange={(v) => setDPax((p) => ({ ...p, children: v }))} />
           <Counter label="Infants" hint="Under 2 years, on an adult's lap" value={dPax.infants} min={0} max={dPax.adults} onChange={(v) => setDPax((p) => ({ ...p, infants: v }))} />
@@ -305,7 +315,7 @@ export default function SearchWidget({ initial, onSearch, busy, submitLabel = 'S
       ) : (
         <div className="mt-4 grid gap-3">
           {segs.map((s, i) => (
-            <div key={i} className="grid gap-3 md:grid-cols-[1fr_auto_1fr_0.8fr_2.75rem] md:items-stretch">
+            <div key={i} className="grid grid-cols-2 gap-3 md:grid-cols-[1fr_auto_1fr_0.8fr_2.75rem] md:items-stretch [&>*:nth-child(4)]:col-span-2 md:[&>*:nth-child(4)]:col-span-1 [&>*:nth-child(5)]:col-span-2 [&>*:nth-child(5)]:justify-self-end md:[&>*:nth-child(5)]:col-span-1">
               <AirportCard id={`from${i}`} caption={`Flight ${i + 1} from`} compact value={s.from} onChange={(v) => setSeg(i, 'from', v)} />
               <button type="button" aria-label="Swap" onClick={() => swap(i)} className="hidden self-center rounded-full border border-slate-300 p-2.5 text-brand-500 md:block"><ArrowLeftRight size={16} /></button>
               <AirportCard id={`to${i}`} caption="To" compact value={s.to} onChange={(v) => setSeg(i, 'to', v)} />

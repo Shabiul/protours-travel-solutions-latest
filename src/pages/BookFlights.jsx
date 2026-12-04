@@ -200,7 +200,7 @@ export default function BookFlights() {
           {onSearchPage ? (
             <>
               <p className="eyebrow eyebrow-light">Book flights online</p>
-              <h1 className="mt-3 font-display text-[2rem] leading-tight font-bold md:text-[2.9rem]">Where are you flying next?</h1>
+              <h1 className="mt-3 font-display text-[2rem] leading-tight font-bold text-white md:text-[2.9rem]">Where are you flying next?</h1>
               <p className="mt-3 max-w-2xl text-white/80">Domestic and international fares on live airline systems, ticketed instantly through our IATA-accredited desk in Bengaluru.</p>
             </>
           ) : (

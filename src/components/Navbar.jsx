@@ -109,7 +109,7 @@ export default function Navbar() {
               alt={BIZ.name}
               width={1200}
               height={209}
-              className="h-10 w-auto sm:h-12 xl:h-10"
+              className="h-[30px] w-auto min-[360px]:h-9 min-[400px]:h-10 sm:h-12 xl:h-10" /* smaller on narrow phones so the menu button stays on screen */
             />
           </Link>
 
@@ -135,7 +135,7 @@ export default function Navbar() {
                   end={n.to === '/'}
                   onClick={n.to === '/' ? goHome : undefined}
                   className={({ isActive }) =>
-                    `group relative isolate block rounded-md whitespace-nowrap px-2 py-2 font-display text-[0.86rem] font-semibold transition-colors duration-250 ${
+                    `group relative isolate block rounded-md whitespace-nowrap px-[5px] py-2 font-display min-[1700px]:px-2 text-[0.86rem] font-semibold transition-colors duration-250 ${
                       overHero
                         ? isActive ? 'text-white' : 'text-white/85 hover:text-white'
                         : isActive ? 'text-navy-950' : 'text-body hover:text-navy-950'
@@ -177,7 +177,7 @@ export default function Navbar() {
             >
               <UserRound size={18} aria-hidden="true" />
               {/* the label only where there is room: phones/tablets and very wide screens; icon alone in between */}
-              <span className="sr-only sm:not-sr-only xl:sr-only 2xl:not-sr-only">{account ? 'My trips' : 'Sign in'}</span>
+              <span className="sr-only sm:not-sr-only xl:sr-only min-[1700px]:not-sr-only">{account ? 'My trips' : 'Sign in'}</span>
             </Link>
             <a
               href={waLink()} target="_blank" rel="noopener noreferrer"

@@ -168,7 +168,7 @@ function FareOptions({ fares, pax, picked, single, busy, onBook, onSelect, sessi
               {f.seats != null && f.seats > 0 && f.seats < 6 && <span className="font-semibold text-red-700">{f.seats} seats left</span>}
             </p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="ml-auto flex items-center gap-3">
             <p className="text-right"><span className="block font-display text-[1.2rem] leading-none font-bold text-navy-950">{f.price == null ? 'View fare' : inr(f.price)}</span><span className="text-[0.7rem] text-slate-500">for {pax}, incl. taxes</span></p>
             {single
               ? <button type="button" className="btn btn-gold px-4 py-2" disabled={busy || f.price == null} onClick={() => onBook([f])}>Book</button>
@@ -294,7 +294,8 @@ export default function Results({ found, form, picked, setPicked, busy, searchin
 
       {canStrip && <DateStrip from={first.from} to={first.to} date={first.date} onPick={(d) => onSearchAgain({ ...form, segments: [{ ...first, date: d }], returnDate: form.journeyType === 'return' ? addDays(d, tripDays) : undefined })} />}
 
-      <div className="grid gap-5 lg:grid-cols-[17rem_1fr]">
+      {/* grid-cols-1 = minmax(0,1fr): without it the one-line quick-filter row stretches the column past the phone's width */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[17rem_minmax(0,1fr)]">
         <aside>
           <button type="button" className="btn btn-ghost mb-3 w-full lg:hidden" onClick={() => setShowFilters((s) => !s)}>{showFilters ? <X size={16} /> : <Filter size={16} />} {showFilters ? 'Hide filters' : `Filters${active ? ` (${active})` : ''}`}</button>
           <div className={`${showFilters ? 'block' : 'hidden'} lg:sticky lg:top-24 lg:block lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:rounded-2xl lg:pr-1 [scrollbar-width:thin]`}>
@@ -303,10 +304,10 @@ export default function Results({ found, form, picked, setPicked, busy, searchin
         </aside>
 
         <div className={searching ? 'opacity-60 transition' : 'transition'} aria-busy={searching}>
-          <div className="mb-3 flex gap-2 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm [scrollbar-width:none]" role="tablist" aria-label="Sort flights">
+          <div className="mb-3 flex gap-1 overflow-x-auto rounded-2xl md:gap-2 border border-slate-200 bg-white p-1.5 shadow-sm [scrollbar-width:none]" role="tablist" aria-label="Sort flights">
             {SORTS.map((s) => (
               <button key={s.id} type="button" role="tab" aria-selected={sort === s.id} title={s.hint} onClick={() => setSort(s.id)}
-                className={`flex-1 shrink-0 rounded-xl px-3 py-2 text-[0.9rem] font-bold whitespace-nowrap ${sort === s.id ? 'bg-navy-950 text-white' : 'text-slate-700 hover:bg-sand'}`}>{s.label}</button>
+                className={`flex-1 shrink-0 rounded-xl px-2 py-2 text-[0.85rem] font-bold whitespace-nowrap md:px-3 md:text-[0.9rem] ${sort === s.id ? 'bg-navy-950 text-white' : 'text-slate-700 hover:bg-sand'}`}>{s.label}</button>
             ))}
           </div>
 
@@ -334,7 +335,16 @@ export default function Results({ found, form, picked, setPicked, busy, searchin
                 {!shown[li].length ? (
                   <div className="rounded-2xl bg-white p-8 text-center shadow-sm">
                     <AlertTriangle className="mx-auto text-gold-600" size={28} />
-                    <p className="mt-2 font-semibold text-ink">{list.length ? 'No flights match your filters.' : 'No flights found for this day.'}</p>
+                    <p className="mt-2 font-semibold text-ink">{list.length ? 'No flights match your filters.' : form.journeyType === 'multicity' ? 'No multi-city fares found for these dates.' : 'No flights found for this day.'}</p>
+                    {/* TBO finds no multi-city fare when every flight is on the same day (checked on staging);
+                        two flights on one day are fine. Tell the customer what to change instead of a dead end. */}
+                    {!list.length && form.journeyType === 'multicity' && new Set(form.segments.map((s) => s.date)).size < form.segments.length && (
+                      <p className="mx-auto mt-2 max-w-md text-[0.92rem] text-slate-600">
+                        {new Set(form.segments.map((s) => s.date)).size === 1
+                          ? 'Airlines can’t combine all these flights on the same day. Try putting at least a day between some of them.'
+                          : 'Some of these flights are on the same day. Try a day’s gap between them, or different dates.'}
+                      </p>
+                    )}
                     {active > 0 && <button type="button" className="btn btn-ghost mt-3" onClick={() => setFilters(EMPTY)}>Reset filters</button>}
                   </div>
                 ) : (
@@ -366,9 +376,9 @@ export default function Results({ found, form, picked, setPicked, busy, searchin
                 <p key={i} className="min-w-0 truncate">{p ? <><BadgeCheck size={14} className="mr-1 inline text-gold-400" />{p.journeys[0].from}→{p.journeys.at(-1).to} {time(p.journeys[0].dep)} · {p.airline} · <strong>{inr(p.price)}</strong></> : <span className="text-white/65">Pick {heading(i) || `flight ${i + 1}`}</span>}</p>
               ))}
             </div>
-            <div className="flex items-center gap-4">
+            <div className="flex w-full items-center justify-between gap-4 md:w-auto">
               {ready && <p>Total <strong className="ml-1 font-display text-[1.3rem]">{inr(total)}</strong></p>}
-              <button type="button" className="btn btn-gold px-8" disabled={!ready || busy} onClick={() => onBook(picked)}>{busy ? <><Loader2 className="animate-spin" size={17} /> Checking fare…</> : 'Book now'}</button>
+              <button type="button" className="btn btn-gold ml-auto px-8" disabled={!ready || busy} onClick={() => onBook(picked)}>{busy ? <><Loader2 className="animate-spin" size={17} /> Checking fare…</> : 'Book now'}</button>
             </div>
           </div>
         </div>

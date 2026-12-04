@@ -105,8 +105,9 @@ export function Stepper({ current }) {
             <span className={`grid h-6 w-6 place-items-center rounded-full text-[0.75rem] font-bold ${done ? 'bg-palm text-white' : on ? 'bg-gold-500 text-navy-950' : 'bg-white/15 text-white/70'}`}>
               {done ? <Check size={14} /> : i + 1}
             </span>
-            <span className={`mr-2 font-semibold ${on ? 'text-white' : done ? 'text-white/85' : 'text-white/55'}`}>{s.label}</span>
-            {i < STEPS.length - 1 && <span className="mr-1 h-px w-5 bg-white/25 md:w-8" />}
+            {/* phones: only the current step's name, so all five steps fit without a scrollbar */}
+            <span className={`mr-2 font-semibold ${on ? 'text-white' : `hidden md:inline ${done ? 'text-white/85' : 'text-white/55'}`}`}>{s.label}</span>
+            {i < STEPS.length - 1 && <span className="mr-1 h-px w-2.5 bg-white/25 min-[375px]:w-4 md:w-8" />}
           </li>
         )
       })}
