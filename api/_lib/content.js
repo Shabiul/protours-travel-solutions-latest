@@ -40,6 +40,12 @@ function packages(list) {
       const inc = lines(x.inc, 10, 110)
       if (!txt(x.hotel, 90) || !inc.length) throw bad(`${name}: fill the hotel and what is included for ${t}.`)
       tiers[t] = { hotel: txt(x.hotel, 90), inc }
+      // optional price per guest for this tier, in rupees; empty means "on request"
+      if (x.price !== undefined && x.price !== null && String(x.price).trim() !== '') {
+        const price = Math.round(Number(String(x.price).replace(/[^\d.]/g, '')))
+        if (!Number.isFinite(price) || price < 100 || price > 10000000) throw bad(`${name}: the ${t} price must be a number of rupees (for example 27500).`)
+        tiers[t].price = price
+      }
     }
     const stops = (Array.isArray(p.stops) ? p.stops : []).slice(0, 10).map((x, k) => {
       const sn = txt(x?.name, 60)
@@ -66,6 +72,19 @@ function packages(list) {
     if (txt(p.bestTime, 100)) out.bestTime = txt(p.bestTime, 100)
     if (txt(p.notes, 900)) out.notes = txt(p.notes, 900)
     if (p.hidden === true) out.hidden = true
+    // photo gallery for the package's own page (the main picture stays first)
+    const gallery = (Array.isArray(p.gallery) ? p.gallery : String(p.gallery ?? '').split(/\r?\n/)).map((u) => String(u).trim()).filter(Boolean).slice(0, 12).map((u, k) => {
+      try { return imageUrl(u) } catch { throw bad(`${name}: gallery photo ${k + 1} must be a full web address starting with https://`) }
+    })
+    if (gallery.length) out.gallery = [...new Set(gallery)]
+    if (txt(p.priceNote, 80)) out.priceNote = txt(p.priceNote, 80)
+    const faqs = (Array.isArray(p.faqs) ? p.faqs : []).slice(0, 12).map((f, k) => {
+      const q = txt(f?.q, 160), a = txt(f?.a, 900)
+      if (!q && !a) return null
+      if (!q || !a) throw bad(`${name}: question ${k + 1} needs both the question and the answer.`)
+      return { q, a }
+    }).filter(Boolean)
+    if (faqs.length) out.faqs = faqs
     return out
   })
 }

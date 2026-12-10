@@ -75,7 +75,8 @@ export default function PackagesAdmin({ admin }) {
 
 function PackageForm({ start, isNew, taken, onClose, onSave }) {
   const [p, setP] = useState(() => ({ ...start, highlights: (start.highlights || []).join('\n'), bestTime: start.bestTime || '', notes: start.notes || '',
-    stops: (start.stops || []).map((x) => ({ ...x, activities: (x.activities || []).join('\n') })), days: (start.days || []).map((x) => ({ ...x })), exc: (start.exc || []).join('\n'), tiers: Object.fromEntries(TIERS.map((t) => [t, { hotel: start.tiers?.[t]?.hotel || '', inc: (start.tiers?.[t]?.inc || []).join('\n') }])) }))
+    gallery: (start.gallery || []).join('\n'), priceNote: start.priceNote || '', faqs: (start.faqs || []).map((f) => ({ ...f })),
+    stops: (start.stops || []).map((x) => ({ ...x, activities: (x.activities || []).join('\n') })), days: (start.days || []).map((x) => ({ ...x })), exc: (start.exc || []).join('\n'), tiers: Object.fromEntries(TIERS.map((t) => [t, { hotel: start.tiers?.[t]?.hotel || '', inc: (start.tiers?.[t]?.inc || []).join('\n'), price: start.tiers?.[t]?.price ?? '' }])) }))
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
   const set = (k) => (e) => setP((x) => ({ ...x, [k]: e.target.value }))
@@ -84,11 +85,13 @@ function PackageForm({ start, isNew, taken, onClose, onSave }) {
   const setStop = (i, k, v) => setP((x) => ({ ...x, stops: x.stops.map((y, j) => (j === i ? { ...y, [k]: v } : y)) }))
   const moveStop = (i, d) => setP((x) => { const n = [...x.stops]; const j = i + d; if (j < 0 || j >= n.length) return x; [n[i], n[j]] = [n[j], n[i]]; return { ...x, stops: n } })
   const setDay = (i, k, v) => setP((x) => ({ ...x, days: x.days.map((y, j) => (j === i ? { ...y, [k]: v } : y)) }))
+  const setFaq = (i, k, v) => setP((x) => ({ ...x, faqs: x.faqs.map((y, j) => (j === i ? { ...y, [k]: v } : y)) }))
+  const galleryList = p.gallery.split('\n').map((u) => u.trim()).filter(Boolean)
   const submit = async (e) => {
     e.preventDefault(); setErr('')
     if (isNew && taken.includes(id)) return setErr('Another package already has that web name. Change the name a little.')
     setBusy(true)
-    const out = { ...p, id, highlights: p.highlights.split('\n').map((x) => x.trim()).filter(Boolean), stops: p.stops.map((x) => ({ ...x, activities: x.activities.split('\n').map((a) => a.trim()).filter(Boolean) })), exc: p.exc.split('\n').map((s) => s.trim()).filter(Boolean), tiers: Object.fromEntries(TIERS.map((t) => [t, { hotel: p.tiers[t].hotel, inc: p.tiers[t].inc.split('\n').map((s) => s.trim()).filter(Boolean) }])) }
+    const out = { ...p, id, highlights: p.highlights.split('\n').map((x) => x.trim()).filter(Boolean), stops: p.stops.map((x) => ({ ...x, activities: x.activities.split('\n').map((a) => a.trim()).filter(Boolean) })), exc: p.exc.split('\n').map((s) => s.trim()).filter(Boolean), gallery: galleryList, faqs: p.faqs.filter((f) => f.q.trim() || f.a.trim()), tiers: Object.fromEntries(TIERS.map((t) => [t, { hotel: p.tiers[t].hotel, inc: p.tiers[t].inc.split('\n').map((s) => s.trim()).filter(Boolean), price: String(p.tiers[t].price ?? '').trim() }])) }
     await onSave(out).catch((x) => setErr(x.message))
     setBusy(false)
   }
@@ -100,6 +103,7 @@ function PackageForm({ start, isNew, taken, onClose, onSave }) {
             <label className={`${LABEL} sm:col-span-2`}>Package name <span className="text-red-600">*</span><input className={`${input} mt-1 normal-case`} required maxLength={90} value={p.name} onChange={set('name')} placeholder="Dubai City Break & Desert Safari" /></label>
             <label className={LABEL}>Country / region <span className="text-red-600">*</span><input className={`${input} mt-1 normal-case`} required maxLength={60} value={p.region} onChange={set('region')} placeholder="United Arab Emirates" /></label>
             <label className={LABEL}>Length <span className="text-red-600">*</span><input className={`${input} mt-1 normal-case`} required maxLength={20} value={p.nights} onChange={set('nights')} placeholder="4N / 5D" /></label>
+            <label className={LABEL}>Price note (optional)<input className={`${input} mt-1 normal-case`} maxLength={80} value={p.priceNote} onChange={set('priceNote')} placeholder="per guest, twin sharing" /></label>
             <label className={LABEL}>Badge (optional)<input className={`${input} mt-1 normal-case`} maxLength={24} value={p.badge || ''} onChange={set('badge')} placeholder="Best Seller" /></label>
             <label className={LABEL}>Web name {isNew ? '(made from the name)' : '(fixed)'}<input className={`${input} mt-1 normal-case`} value={id} disabled={!isNew} onChange={isNew ? (e) => setP((x) => ({ ...x, id: slug(e.target.value) })) : undefined} /></label>
           </div>
@@ -110,6 +114,9 @@ function PackageForm({ start, isNew, taken, onClose, onSave }) {
         <Card title="Picture and description">
           <label className={LABEL}>Picture address (https://…) <span className="text-red-600">*</span><input className={`${input} mt-1 normal-case`} required type="url" maxLength={500} value={p.img} onChange={set('img')} placeholder="https://images.unsplash.com/photo-…" /></label>
           {p.img && <img src={p.img} alt="" className="mt-2 h-36 w-full rounded-xl bg-sand object-cover" />}
+          <label className={`${LABEL} mt-3 block`}>More photos for the package page (one https:// address per line, up to 12)<textarea className={`${input} mt-1 normal-case`} rows={4} value={p.gallery} onChange={set('gallery')} placeholder={'https://images.unsplash.com/photo-…\nhttps://images.unsplash.com/photo-…'} /></label>
+          {galleryList.length > 0 && <div className="mt-2 grid grid-cols-4 gap-2 sm:grid-cols-6">{galleryList.slice(0, 12).map((u, i) => <img key={i} src={u} alt="" className="aspect-[4/3] w-full rounded-lg bg-sand object-cover" />)}</div>}
+          <p className="mt-1 text-[0.8rem] text-slate-500">Shown as a photo gallery (with a full-screen viewer) on the package's own page. Use landscape photos.</p>
           <label className={`${LABEL} mt-3 block`}>Description <span className="text-red-600">*</span><textarea className={`${input} mt-1 normal-case`} required rows={3} maxLength={600} value={p.desc} onChange={set('desc')} /></label>
           <label className={`${LABEL} mt-3 block`}>Not included (one per line)<textarea className={`${input} mt-1 normal-case`} rows={4} value={p.exc} onChange={set('exc')} /></label>
         </Card>
@@ -149,9 +156,24 @@ function PackageForm({ start, isNew, taken, onClose, onSave }) {
           <label className={`${LABEL} mt-3 block`}>Best time to go<input className={`${input} mt-1 normal-case`} maxLength={100} value={p.bestTime} onChange={set('bestTime')} placeholder="November to March" /></label>
           <label className={`${LABEL} mt-3 block`}>Important notes (visa, age limits, how to pay…)<textarea className={`${input} mt-1 normal-case`} rows={3} maxLength={900} value={p.notes} onChange={set('notes')} /></label>
         </Card>
+        <Card title={`Questions & answers (${p.faqs.length})`} right={<button type="button" className="text-[0.85rem] font-bold text-brand-500" onClick={() => setP((x) => ({ ...x, faqs: [...x.faqs, { q: '', a: '' }] }))}><Plus size={14} className="mr-1 inline" />Add a question</button>}>
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
+            {p.faqs.map((f, i) => (
+              <div key={i} className="grid gap-2 rounded-xl border border-slate-200 p-3">
+                <div className="flex items-center justify-between gap-2"><p className="font-bold text-ink">Question {i + 1}</p><button type="button" className={`${btnIcon} text-red-700`} aria-label={`Remove question ${i + 1}`} onClick={() => setP((x) => ({ ...x, faqs: x.faqs.filter((_, j) => j !== i) }))}><Trash2 size={14} /></button></div>
+                <input aria-label="Question" className={`${input} normal-case`} maxLength={160} placeholder="Is airfare included?" value={f.q} onChange={(e) => setFaq(i, 'q', e.target.value)} />
+                <textarea aria-label="Answer" className={`${input} normal-case`} rows={2} maxLength={900} placeholder="The answer visitors see" value={f.a} onChange={(e) => setFaq(i, 'a', e.target.value)} />
+              </div>
+            ))}
+            {!p.faqs.length && <p className="text-[0.88rem] text-slate-500">Optional. Shown as an FAQ list on the package's own page.</p>}
+          </div>
+        </Card>
         {TIERS.map((t) => (
           <Card key={t} title={`${t} tier`}>
-            <label className={LABEL}>Hotel <span className="text-red-600">*</span><input className={`${input} mt-1 normal-case`} required maxLength={90} value={p.tiers[t].hotel} onChange={(e) => setTier(t, 'hotel', e.target.value)} placeholder="4★ Downtown / Marina" /></label>
+            <div className="grid gap-3 sm:grid-cols-[1fr_11rem]">
+              <label className={LABEL}>Hotel <span className="text-red-600">*</span><input className={`${input} mt-1 normal-case`} required maxLength={90} value={p.tiers[t].hotel} onChange={(e) => setTier(t, 'hotel', e.target.value)} placeholder="4★ Downtown / Marina" /></label>
+              <label className={LABEL}>Price per guest (₹)<input className={`${input} mt-1 normal-case`} inputMode="numeric" maxLength={9} value={p.tiers[t].price} onChange={(e) => setTier(t, 'price', e.target.value.replace(/[^\d]/g, ''))} placeholder="On request" /></label>
+            </div>
             <label className={`${LABEL} mt-3 block`}>Included (one per line, up to 10) <span className="text-red-600">*</span><textarea className={`${input} mt-1 normal-case`} required rows={5} value={p.tiers[t].inc} onChange={(e) => setTier(t, 'inc', e.target.value)} /></label>
           </Card>
         ))}

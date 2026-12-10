@@ -207,6 +207,11 @@ function PackageCard({ p, tier, index }) {
         <span className="absolute bottom-3 left-3 rounded-md bg-navy-950/85 px-2.5 py-1 font-display text-[0.8rem] font-bold tracking-wide text-white">
           {p.nights}
         </span>
+        {t?.price > 0 && (
+          <span className="absolute right-3 bottom-3 rounded-md bg-white/95 px-2.5 py-1 font-display text-[0.85rem] font-bold text-navy-950 shadow">
+            ₹{Number(t.price).toLocaleString('en-IN')} <span className="text-[0.7rem] font-semibold text-slate-500">/ guest</span>
+          </span>
+        )}
       </Link>
 
       <div className="relative flex flex-1 flex-col px-6 pt-5 pb-6">
