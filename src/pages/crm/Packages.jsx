@@ -11,6 +11,8 @@ const slug = (s) => String(s || '').toLowerCase().replace(/&/g, ' and ').replace
 const blank = () => ({ id: '', name: '', region: '', nights: '', cats: ['international'], badge: '', img: '', desc: '', exc: ['Personal expenses and shopping', 'Tips and gratuities', 'Travel insurance (we can advise you on a policy)'], hidden: false, tiers: Object.fromEntries(TIERS.map((t) => [t, { hotel: '', inc: [] }])) })
 
 /** The tour packages shown on the website's Packages page and home page. What is saved here appears there within about a minute. */
+import { ICONS, iconFor } from '../../lib/icons.js'
+
 export default function PackagesAdmin({ admin }) {
   const [items, setItems] = useState(null)
   const [custom, setCustom] = useState(false)
@@ -74,7 +76,7 @@ export default function PackagesAdmin({ admin }) {
 }
 
 function PackageForm({ start, isNew, taken, onClose, onSave }) {
-  const [p, setP] = useState(() => ({ ...start, highlights: (start.highlights || []).join('\n'), bestTime: start.bestTime || '', notes: start.notes || '',
+  const [p, setP] = useState(() => ({ ...start, icons: { ...(start.icons || {}) }, highlights: (start.highlights || []).join('\n'), bestTime: start.bestTime || '', notes: start.notes || '',
     gallery: (start.gallery || []).join('\n'), priceNote: start.priceNote || '', faqs: (start.faqs || []).map((f) => ({ ...f })),
     stops: (start.stops || []).map((x) => ({ ...x, activities: (x.activities || []).join('\n') })), days: (start.days || []).map((x) => ({ ...x })), exc: (start.exc || []).join('\n'), tiers: Object.fromEntries(TIERS.map((t) => [t, { hotel: start.tiers?.[t]?.hotel || '', inc: (start.tiers?.[t]?.inc || []).join('\n'), price: start.tiers?.[t]?.price ?? '' }])) }))
   const [err, setErr] = useState('')
@@ -87,11 +89,18 @@ function PackageForm({ start, isNew, taken, onClose, onSave }) {
   const setDay = (i, k, v) => setP((x) => ({ ...x, days: x.days.map((y, j) => (j === i ? { ...y, [k]: v } : y)) }))
   const setFaq = (i, k, v) => setP((x) => ({ ...x, faqs: x.faqs.map((y, j) => (j === i ? { ...y, [k]: v } : y)) }))
   const galleryList = p.gallery.split('\n').map((u) => u.trim()).filter(Boolean)
+  const splitL = (v) => String(v || '').split('\n').map((x) => x.trim()).filter(Boolean)
+  const iconItems = [...new Map([
+    ...splitL(p.highlights).map((t) => ['Highlight', t]),
+    ...p.stops.flatMap((st) => splitL(st.activities).map((t) => [`${st.name || 'Destination'} activity`, t])),
+    ...p.days.filter((d) => d.title.trim()).map((d, i) => [`Day ${i + 1}`, d.title.trim()]),
+    ...TIERS.flatMap((t) => splitL(p.tiers[t].inc).map((x) => [`${t} inclusion`, x])),
+  ].map((e) => [e[1], e])).values()]
   const submit = async (e) => {
     e.preventDefault(); setErr('')
     if (isNew && taken.includes(id)) return setErr('Another package already has that web name. Change the name a little.')
     setBusy(true)
-    const out = { ...p, id, highlights: p.highlights.split('\n').map((x) => x.trim()).filter(Boolean), stops: p.stops.map((x) => ({ ...x, activities: x.activities.split('\n').map((a) => a.trim()).filter(Boolean) })), exc: p.exc.split('\n').map((s) => s.trim()).filter(Boolean), gallery: galleryList, faqs: p.faqs.filter((f) => f.q.trim() || f.a.trim()), tiers: Object.fromEntries(TIERS.map((t) => [t, { hotel: p.tiers[t].hotel, inc: p.tiers[t].inc.split('\n').map((s) => s.trim()).filter(Boolean), price: String(p.tiers[t].price ?? '').trim() }])) }
+    const out = { ...p, icons: Object.fromEntries(iconItems.map(([, t]) => [t, p.icons[t]]).filter(([, k]) => k)), id, highlights: p.highlights.split('\n').map((x) => x.trim()).filter(Boolean), stops: p.stops.map((x) => ({ ...x, activities: x.activities.split('\n').map((a) => a.trim()).filter(Boolean) })), exc: p.exc.split('\n').map((s) => s.trim()).filter(Boolean), gallery: galleryList, faqs: p.faqs.filter((f) => f.q.trim() || f.a.trim()), tiers: Object.fromEntries(TIERS.map((t) => [t, { hotel: p.tiers[t].hotel, inc: p.tiers[t].inc.split('\n').map((s) => s.trim()).filter(Boolean), price: String(p.tiers[t].price ?? '').trim() }])) }
     await onSave(out).catch((x) => setErr(x.message))
     setBusy(false)
   }
@@ -177,9 +186,44 @@ function PackageForm({ start, isNew, taken, onClose, onSave }) {
             <label className={`${LABEL} mt-3 block`}>Included (one per line, up to 10) <span className="text-red-600">*</span><textarea className={`${input} mt-1 normal-case`} required rows={5} value={p.tiers[t].inc} onChange={(e) => setTier(t, 'inc', e.target.value)} /></label>
           </Card>
         ))}
+        <Card title={`Icons on the package page (${iconItems.length})`}>
+          <p className="text-[0.85rem] text-slate-500">Each highlight, activity, day and inclusion shows an icon. &ldquo;Auto&rdquo; picks one from the wording; click an icon to choose your own.</p>
+          <ul className="mt-3 grid gap-2">
+            {iconItems.map(([kind, text]) => (
+              <li key={text} className="flex items-center gap-3 rounded-xl border border-slate-200 px-3 py-2">
+                <IconPick text={text} value={p.icons[text]} onChange={(k) => setP((x) => ({ ...x, icons: { ...x.icons, [text]: k || undefined } }))} />
+                <span className="min-w-0"><span className="block text-[0.72rem] font-bold tracking-wide text-slate-500 uppercase">{kind}</span><span className="block truncate text-[0.92rem] font-semibold text-ink">{text}</span></span>
+              </li>
+            ))}
+            {!iconItems.length && <li className="text-[0.88rem] text-slate-500">Add highlights, activities, days or inclusions above and they appear here.</li>}
+          </ul>
+        </Card>
         <Err>{err}</Err>
         <div className="flex gap-2"><button className={btnDark} disabled={busy}>{busy ? <Loader2 size={16} className="animate-spin" /> : 'Save to the website'}</button><button type="button" className={btnLight} onClick={onClose}>Cancel</button></div>
       </form>
     </Drawer>
+  )
+}
+
+/** Icon chooser: the current icon (or Auto) as a button that opens a grid of all icons. */
+function IconPick({ text, value, onChange }) {
+  const [open, setOpen] = useState(false)
+  const Cur = iconFor(text, value ? { [text]: value } : null)
+  return (
+    <span className="relative shrink-0">
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={`Icon for ${text}: ${value ? ICONS[value]?.[1] : 'Auto'}. Change`}
+        className={`flex h-11 w-[4.6rem] items-center justify-center gap-1 rounded-lg border ${value ? 'border-brand-500 bg-brand-500/10 text-brand-600' : 'border-slate-300 text-slate-600'}`}>
+        <Cur size={18} aria-hidden="true" /><span className="text-[0.66rem] font-bold uppercase">{value ? 'Set' : 'Auto'}</span>
+      </button>
+      {open && (
+        <span className="absolute top-12 left-0 z-50 grid w-[19rem] grid-cols-7 gap-1 rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
+          <button type="button" onClick={() => { onChange(''); setOpen(false) }} className={`col-span-7 rounded-md py-1.5 text-[0.8rem] font-bold ${!value ? 'bg-navy-950 text-white' : 'bg-slate-100 text-navy-900'}`}>Auto (match the wording)</button>
+          {Object.entries(ICONS).map(([k, [I, label]]) => (
+            <button key={k} type="button" title={label} aria-label={label} onClick={() => { onChange(k); setOpen(false) }}
+              className={`grid h-9 place-items-center rounded-md ${value === k ? 'bg-brand-500 text-white' : 'text-navy-900 hover:bg-slate-100'}`}><I size={17} /></button>
+          ))}
+        </span>
+      )}
+    </span>
   )
 }

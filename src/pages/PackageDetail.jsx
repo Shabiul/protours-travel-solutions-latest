@@ -12,6 +12,7 @@ import {
 import { BIZ, TIERS, waLink } from '../data/site.js'
 import { usePackages } from '../lib/content.js'
 import { photo } from '../lib/img.js'
+import { iconFor as pickIcon } from '../lib/icons.js'
 import { cardImg } from './Packages.jsx'
 
 /* One tour package on its own page (/packages/<id>). Everything shown here is edited in the CRM (Packages): photos and gallery,
@@ -31,15 +32,6 @@ const DEFAULT_FAQS = [
 ]
 
 
-/** Picks an icon for an activity, day or inclusion from its wording, so CRM text gets a matching icon automatically. */
-const ICONS = [
-  [/airport|flight|arriv|depart|pick-?up|drop/i, Plane], [/gondola|cable|ropeway/i, CableCar], [/shikara|houseboat|boat|cruise|lake/i, Sailboat],
-  [/garden|flower|tulip|nishat|shalimar/i, Flower2], [/temple|mosque|masjid|fort|palace|monument|haram|church/i, Landmark],
-  [/snow|glacier|ski/i, Snowflake], [/valley|meadow|mountain|peak|trek/i, MountainSnow], [/pine|forest/i, TreePine], [/beach|sea|island|river|water/i, Waves],
-  [/breakfast|dinner|lunch|meal|food/i, Utensils], [/hotel|stay|night|resort/i, BedDouble], [/cab|car|drive|suv|transfer|sightseeing|day trip/i, Car],
-  [/ticket|entry|pass/i, Ticket], [/shop|market|road|bazaar/i, ShoppingBag], [/guide/i, Users], [/visa|insurance/i, ShieldCheck], [/leisure|evening|candle/i, Coffee],
-]
-const iconFor = (t) => (ICONS.find(([r]) => r.test(t)) || [0, Camera])[1]
 
 const big = (url) => photo(url, { sizes: '100vw', widths: [1080, 1600, 2400] })
 
@@ -195,6 +187,7 @@ export default function PackageDetail() {
 }
 
 function PackageView({ p, others }) {
+  const iconFor = (text) => pickIcon(text, p.icons)
   const photos = useMemo(() => [...new Set([p.img, ...(p.gallery || [])])], [p])
   const priced = TIERS.filter((t) => p.tiers[t]?.price)
   const [tier, setTier] = useState(priced.includes('Deluxe') ? 'Deluxe' : priced[0] || 'Deluxe')

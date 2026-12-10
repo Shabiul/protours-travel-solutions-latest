@@ -72,6 +72,12 @@ function packages(list) {
     if (txt(p.bestTime, 100)) out.bestTime = txt(p.bestTime, 100)
     if (txt(p.notes, 900)) out.notes = txt(p.notes, 900)
     if (p.hidden === true) out.hidden = true
+    // icons picked in the CRM for highlights / activities / days / inclusions: { "<item text>": "<icon key>" }
+    if (p.icons && typeof p.icons === 'object' && !Array.isArray(p.icons)) {
+      const icons = Object.fromEntries(Object.entries(p.icons).slice(0, 150)
+        .map(([k, v]) => [txt(k, 120), String(v ?? '')]).filter(([k, v]) => k && /^[a-z]{2,12}$/.test(v)))
+      if (Object.keys(icons).length) out.icons = icons
+    }
     // photo gallery for the package's own page (the main picture stays first)
     const gallery = (Array.isArray(p.gallery) ? p.gallery : String(p.gallery ?? '').split(/\r?\n/)).map((u) => String(u).trim()).filter(Boolean).slice(0, 12).map((u, k) => {
       try { return imageUrl(u) } catch { throw bad(`${name}: gallery photo ${k + 1} must be a full web address starting with https://`) }
