@@ -3,6 +3,7 @@
    Change business details here and they update everywhere.
    ============================================================ */
 
+import { PACKAGE_EXTRAS } from './package-extras.js'
 export const BIZ = {
   name: 'Pro Tours & Travel Solutions',
   shortName: 'Pro Tours',
@@ -211,7 +212,7 @@ export const DESTINATIONS = [
 export const TIERS = ['Economy', 'Deluxe', 'Premium']
 
 /* ---- Packages (each carries all three tiers) ---- */
-export const PACKAGES = [
+const BASE_PACKAGES = [
   {
     id: 'dubai',
     name: 'Dubai City Break & Desert Safari',
@@ -423,6 +424,7 @@ export const PACKAGES = [
     },
   },
 ]
+export const PACKAGES = BASE_PACKAGES.map((p) => ({ ...p, ...(PACKAGE_EXTRAS[p.id] || {}) }))
 
 /* ---- Google-verified reviews ---- */
 export const REVIEWS = [

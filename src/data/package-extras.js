@@ -1,0 +1,191 @@
+/* Package-page details for the built-in packages: photo gallery, highlights, destinations, day-by-day plan, best time and FAQs.
+   Merged into PACKAGES in site.js. The CRM holds its own copy of each package; edit them there. Prices are left to the CRM. */
+
+const U = (id) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1600&q=80`
+const NOTE = 'per guest, twin sharing'
+const CHANGE = { q: 'Can the plan be changed?', a: 'Yes. Dates, hotels, the number of nights and the activities can all be adjusted. Tell us what you would like and we send a revised plan and price.' }
+const FLIGHTS = (from) => ({ q: 'Are flights included?', a: `Flights are quoted separately unless your tier lists them. We book them along with the package from ${from || 'your city'} at the best fare of the day.` })
+const PASSPORT = { q: 'Which documents do I need?', a: 'A passport valid for at least 6 months from your travel date, and the visa or entry approval for the country. Our visa desk handles the application for you.' }
+const INDIA_ID = { q: 'Which documents do I need?', a: 'A government photo ID (Aadhaar, passport, voter ID or driving licence) for every traveller, for flights and hotel check-ins.' }
+
+export const PACKAGE_EXTRAS = {
+  dubai: {
+    img: U('1512453979798-5ea266f8880c'),
+    gallery: ['1634007626524-f47fa37810a7', '1784285571900-fdd73d3c161a', '1782078292081-8fb6de1c54df', '1784125160488-09f633671243'].map(U),
+    priceNote: NOTE,
+    highlights: ['Burj Khalifa observation deck', 'Desert safari with dune bashing and BBQ dinner', 'Dhow cruise dinner', 'Dubai Mall and the fountain show', 'Old Dubai: souks and the creek abra ride'],
+    stops: [{ name: 'Dubai', nights: '4 nights', desc: 'The city, the desert and the creek, all from one hotel.', activities: ['Burj Khalifa observation deck', 'Dubai Mall & fountain show', 'Desert safari with BBQ dinner', 'Dhow cruise dinner', 'Gold & spice souks', 'Abra ride on Dubai Creek'] }],
+    days: [
+      { title: 'Arrive in Dubai', details: 'Airport pick-up and transfer to the hotel. Evening dhow cruise dinner.' },
+      { title: 'Dubai city tour & Burj Khalifa', details: 'Half-day city tour: Jumeirah Mosque (photo stop), Burj Al Arab, the Palm and old Dubai. Evening at the Burj Khalifa and the Dubai Mall fountains.' },
+      { title: 'Desert safari', details: 'Morning free. Afternoon desert safari with dune bashing, camel ride, henna and a BBQ dinner with shows.' },
+      { title: 'Free day or optional tours', details: 'Shopping, a theme park or an Abu Dhabi day trip (optional, at extra cost).' },
+      { title: 'Depart', details: 'Check out and transfer to the airport.' },
+    ],
+    bestTime: 'November to March (pleasant weather)',
+    faqs: [FLIGHTS('Bengaluru'), PASSPORT, { q: 'Is the Dubai visa included?', a: 'We apply for your UAE tourist visa; the fee is quoted with the package. Some passport holders get a visa on arrival.' }, CHANGE],
+  },
+  maldives: {
+    img: U('1514282401047-d79a71a590e8'),
+    gallery: ['1595184979141-090792f6b578', '1620065487644-1080510335f5', '1688949078626-a358f500e063', '1684214536008-5c64a0622143'].map(U),
+    priceNote: NOTE,
+    highlights: ['Overwater villa stay', 'Seaplane or speedboat transfer', 'House reef snorkelling', 'Sunset on the lagoon'],
+    stops: [{ name: 'Maldives resort island', nights: '3 nights', desc: 'A private resort island with its own house reef and lagoon.', activities: ['Overwater villa', 'Snorkelling on the house reef', 'Sunset cruise (optional)', 'Spa (optional)', 'Beach time'] }],
+    days: [
+      { title: 'Arrive in Malé', details: 'Meet at Velana airport and transfer to the resort by speedboat or seaplane. Rest of the day at leisure.' },
+      { title: 'Resort day', details: 'Snorkelling on the house reef, beach and pool time. Optional water sports.' },
+      { title: 'Resort day', details: 'Day at leisure. Optional sunset cruise or dolphin trip.' },
+      { title: 'Depart', details: 'Transfer back to Malé airport.' },
+    ],
+    bestTime: 'November to April (dry season)',
+    faqs: [FLIGHTS('Bengaluru'), { q: 'Do Indians need a Maldives visa?', a: 'Indian passport holders get a free 30-day visa on arrival with a confirmed hotel booking, return ticket and the IMUGA traveller declaration, which we help you fill in.' }, { q: 'Seaplane or speedboat?', a: 'It depends on the resort. Seaplanes fly only in daylight, so late arrivals may need a night in Malé.' }, CHANGE],
+  },
+  bali: {
+    img: U('1555400038-63f5ba517a47'),
+    gallery: ['1559628233-eb1b1a45564b', '1513415756790-2ac1db1297d0', '1633820313053-fa030b13ef94', '1559628233-e9eb5d83882f'].map(U),
+    priceNote: NOTE,
+    highlights: ['Tegallalang rice terraces', 'Ubud: monkey forest and art market', 'Nusa Penida day trip: Kelingking beach', 'Tanah Lot sunset temple', 'Kuta and Seminyak beaches'],
+    stops: [
+      { name: 'Ubud', nights: '2 nights', desc: 'Rice terraces, temples and jungle.', activities: ['Tegallalang rice terraces', 'Sacred Monkey Forest', 'Ubud art market', 'Jungle swing (optional)'] },
+      { name: 'Kuta', nights: '3 nights', desc: 'Beaches, sunsets and the island day trip.', activities: ['Nusa Penida island tour', 'Tanah Lot temple', 'Uluwatu temple & Kecak dance', 'Beach time'] },
+    ],
+    days: [
+      { title: 'Arrive in Bali, transfer to Ubud', details: 'Airport pick-up and drive to Ubud. Evening free.' },
+      { title: 'Ubud tour', details: 'Tegallalang rice terraces, the Monkey Forest and Ubud art market.' },
+      { title: 'Ubud – Kuta via Tanah Lot', details: 'Move to Kuta, stopping at Tanah Lot temple for sunset.' },
+      { title: 'Nusa Penida day trip', details: 'Speedboat to Nusa Penida: Kelingking beach, Broken beach and Angel’s Billabong.' },
+      { title: 'Free day', details: 'Beach day, or optional Uluwatu temple and Kecak dance.' },
+      { title: 'Depart', details: 'Transfer to the airport.' },
+    ],
+    bestTime: 'April to October (dry season)',
+    faqs: [FLIGHTS('Bengaluru'), { q: 'Do Indians need a visa for Bali?', a: 'Indian passport holders get a visa on arrival (e-VOA available online) for a fee, plus the Bali tourist levy. We guide you through both.' }, CHANGE],
+  },
+  singapore: {
+    img: U('1525625293386-3f8f99389edd'),
+    gallery: ['1628221680019-f28a2716e727', '1569288063643-5d29ad64df09', '1496939376851-89342e90adcd', '1572148884483-794c9b6c6963'].map(U),
+    priceNote: NOTE,
+    highlights: ['Universal Studios Singapore', 'Gardens by the Bay', 'Sentosa island and the cable car', 'Night Safari', 'Marina Bay light show'],
+    stops: [{ name: 'Singapore', nights: '4 nights', desc: 'City sights, Sentosa and theme parks from one hotel.', activities: ['City tour', 'Universal Studios Singapore', 'Sentosa cable car', 'Gardens by the Bay', 'Night Safari', 'Marina Bay light show'] }],
+    days: [
+      { title: 'Arrive in Singapore', details: 'Airport pick-up and transfer to the hotel. Evening Night Safari.' },
+      { title: 'City tour & Gardens by the Bay', details: 'Merlion Park, Marina Bay and Little India; Gardens by the Bay in the evening.' },
+      { title: 'Universal Studios', details: 'Full day at Universal Studios Singapore on Sentosa.' },
+      { title: 'Sentosa', details: 'Cable car, beaches and Wings of Time show.' },
+      { title: 'Depart', details: 'Transfer to the airport.' },
+    ],
+    bestTime: 'All year (February to April is driest)',
+    faqs: [FLIGHTS('Bengaluru'), PASSPORT, { q: 'Is the Singapore visa included?', a: 'We file your Singapore e-visa through an authorised agent; the fee is quoted with the package.' }, CHANGE],
+  },
+  europe: {
+    img: U('1502602898657-3e91760cbb34'),
+    gallery: ['1439393161192-32360eb753f1', '1792776866273-159437ed5cdd', '1764509612008-285be0272be7', '1431274172761-fca41d930114', '1512662539971-a218ae60c28d', '1514855179008-973ded86188a'].map(U),
+    priceNote: NOTE,
+    highlights: ['Eiffel Tower and a Seine cruise', 'Swiss Alps: Mt Titlis or Jungfraujoch', 'Lucerne and Interlaken', 'Venice gondola ride', 'Rome: Colosseum and Vatican'],
+    stops: [
+      { name: 'Paris', nights: '2 nights', activities: ['Eiffel Tower', 'Seine river cruise', 'Louvre (outside)', 'Champs-Élysées'] },
+      { name: 'Switzerland', nights: '3 nights', activities: ['Mt Titlis or Jungfraujoch', 'Lucerne old town', 'Interlaken', 'Swiss train ride'] },
+      { name: 'Venice', nights: '1 night', activities: ['Gondola ride', 'St Mark’s Square', 'Rialto Bridge'] },
+      { name: 'Rome', nights: '2 nights', activities: ['Colosseum', 'Vatican City', 'Trevi Fountain'] },
+    ],
+    days: [
+      { title: 'Arrive in Paris', details: 'Airport transfer to the hotel. Evening Seine cruise.' },
+      { title: 'Paris sightseeing', details: 'City tour and the Eiffel Tower.' },
+      { title: 'Paris – Switzerland', details: 'Fast train to Switzerland; check in.' },
+      { title: 'Alpine excursion', details: 'Mt Titlis or Jungfraujoch, top of the Alps.' },
+      { title: 'Lucerne & Interlaken', details: 'Lucerne old town and lake; Interlaken at leisure.' },
+      { title: 'Switzerland – Venice', details: 'Travel to Venice; evening gondola ride.' },
+      { title: 'Venice – Rome', details: 'Morning in Venice, then the train to Rome.' },
+      { title: 'Rome sightseeing', details: 'Colosseum, Vatican City and the Trevi Fountain.' },
+      { title: 'Depart', details: 'Transfer to Rome airport.' },
+    ],
+    bestTime: 'April to October',
+    faqs: [FLIGHTS('Bengaluru'), { q: 'Do I need a Schengen visa?', a: 'Yes. One Schengen visa covers France, Switzerland and Italy. Apply 6 to 8 weeks ahead; our visa desk prepares the file and books the appointment.' }, CHANGE],
+  },
+  thailand: {
+    img: U('1534008897995-27a23e859048'),
+    gallery: ['1578788139866-aa5680009a29', '1664542777435-be75eb20ecd5', '1587242882574-2005e53dcc33', '1578787394802-ef38e8a9d7d1'].map(U),
+    priceNote: NOTE,
+    highlights: ['Phi Phi islands by speedboat', 'Railay beach and its limestone cliffs', 'Krabi four-island tour', 'Phuket viewpoints and Patong'],
+    stops: [
+      { name: 'Phuket', nights: '2 nights', activities: ['Phi Phi islands tour', 'Big Buddha & viewpoints', 'Patong beach'] },
+      { name: 'Krabi', nights: '2 nights', activities: ['Four-island tour by longtail boat', 'Railay beach', 'Ao Nang'] },
+    ],
+    days: [
+      { title: 'Arrive in Phuket', details: 'Airport pick-up and transfer to the hotel.' },
+      { title: 'Phi Phi islands', details: 'Speedboat to Maya Bay, Pileh lagoon and snorkelling spots.' },
+      { title: 'Phuket – Krabi', details: 'Drive to Krabi; evening in Ao Nang.' },
+      { title: 'Four-island tour', details: 'Longtail boat to Railay, Poda and Tup islands.' },
+      { title: 'Depart', details: 'Transfer to Krabi or Phuket airport.' },
+    ],
+    bestTime: 'November to April',
+    faqs: [FLIGHTS('Bengaluru'), PASSPORT, { q: 'Do Indians need a visa for Thailand?', a: 'Entry rules for Indian passport holders change from time to time; we confirm the current rule and arrange the visa if needed.' }, CHANGE],
+  },
+  kerala: {
+    img: U('1491497895121-1334fc14d8c9'),
+    gallery: ['1629813538702-64c925934e19', '1661174607003-d9d36388c916', '1654530050931-3b02b28570c1', '1764012393710-be2d33971ac0'].map(U),
+    priceNote: NOTE,
+    highlights: ['Munnar tea gardens', 'Periyar boat ride at Thekkady', 'Spice plantation walk', 'Alleppey houseboat on the backwaters'],
+    stops: [
+      { name: 'Munnar', nights: '2 nights', activities: ['Tea gardens & tea museum', 'Mattupetty dam', 'Eravikulam National Park'] },
+      { name: 'Thekkady', nights: '1 night', activities: ['Periyar lake boat ride', 'Spice plantation walk', 'Kathakali show (optional)'] },
+      { name: 'Alleppey', nights: '1 night', activities: ['Houseboat on the backwaters', 'Village life on the canals'] },
+    ],
+    days: [
+      { title: 'Arrive in Kochi, drive to Munnar', details: 'Pick-up at Kochi and drive to Munnar past waterfalls and spice gardens.' },
+      { title: 'Munnar sightseeing', details: 'Tea gardens, tea museum, Mattupetty dam and Eravikulam National Park.' },
+      { title: 'Munnar – Thekkady', details: 'Drive to Thekkady; spice plantation walk and Periyar lake.' },
+      { title: 'Thekkady – Alleppey houseboat', details: 'Board the houseboat and cruise the backwaters; night on board.' },
+      { title: 'Depart from Kochi', details: 'Check out and drive to Kochi.' },
+    ],
+    bestTime: 'September to March',
+    faqs: [INDIA_ID, { q: 'Are meals included on the houseboat?', a: 'Yes. Houseboat stays normally include lunch, dinner and breakfast with Kerala food.' }, CHANGE],
+  },
+  goldentriangle: {
+    img: U('1564507592333-c60657eea523'),
+    gallery: ['1587135941948-670b381f08ce', '1650530777057-3a7dbc24bf6c', '1783456309503-6d0bb120bb9c', '1706961121783-4ae6c933983a'].map(U),
+    priceNote: NOTE,
+    highlights: ['Taj Mahal at sunrise', 'Agra Fort', 'Amber Fort and Hawa Mahal, Jaipur', 'Qutub Minar and India Gate, Delhi', 'Old Delhi food lanes'],
+    stops: [
+      { name: 'Delhi', nights: '2 nights', activities: ['Qutub Minar', 'India Gate', 'Humayun’s Tomb', 'Old Delhi & Chandni Chowk'] },
+      { name: 'Agra', nights: '1 night', activities: ['Taj Mahal at sunrise', 'Agra Fort'] },
+      { name: 'Jaipur', nights: '2 nights', activities: ['Amber Fort', 'Hawa Mahal', 'City Palace', 'Bazaar shopping'] },
+    ],
+    days: [
+      { title: 'Arrive in Delhi', details: 'Airport pick-up and transfer to the hotel.' },
+      { title: 'Delhi sightseeing', details: 'Qutub Minar, India Gate, Humayun’s Tomb and Old Delhi.' },
+      { title: 'Delhi – Agra', details: 'Drive to Agra; Agra Fort in the afternoon.' },
+      { title: 'Taj Mahal, drive to Jaipur', details: 'Taj Mahal at sunrise, then drive to Jaipur.' },
+      { title: 'Jaipur sightseeing', details: 'Amber Fort, City Palace and Hawa Mahal.' },
+      { title: 'Depart', details: 'Transfer to Jaipur airport or back to Delhi.' },
+    ],
+    bestTime: 'October to March',
+    faqs: [INDIA_ID, { q: 'Is the Taj Mahal open every day?', a: 'The Taj Mahal is closed on Fridays; we plan the route around it.' }, CHANGE],
+  },
+  goa: {
+    img: U('1614082242765-7c98ca0f3df3'),
+    gallery: ['1582972236019-ea4af5ffe587', '1787597950984-6a31341fd7cd', '1786267081755-5ee84640617e', '1773207222154-a3ebfbf941a8'].map(U),
+    priceNote: NOTE,
+    highlights: ['North Goa beaches and Fort Aguada', 'Old Goa churches', 'Mandovi river boat ride', 'South Goa beaches'],
+    stops: [{ name: 'Goa', nights: '3 nights', activities: ['North Goa sightseeing', 'Fort Aguada', 'Old Goa churches', 'Mandovi river cruise', 'South Goa beaches'] }],
+    days: [
+      { title: 'Arrive in Goa', details: 'Airport pick-up and transfer to the hotel. Evening on the beach.' },
+      { title: 'North Goa', details: 'Fort Aguada, Calangute, Baga and Anjuna beaches; evening Mandovi river cruise.' },
+      { title: 'South Goa', details: 'Old Goa churches, Miramar and Colva beach.' },
+      { title: 'Depart', details: 'Transfer to the airport.' },
+    ],
+    bestTime: 'November to February',
+    faqs: [INDIA_ID, { q: 'Can I visit Dudhsagar falls?', a: 'Yes, as an optional day trip (usually open after the monsoon, October to May).' }, CHANGE],
+  },
+  'umrah-pkg': {
+    img: U('1720549973451-018d3623b55a'),
+    gallery: ['1693590614566-1d3ea9ef32f7', '1646424857576-2a66db82a65c', '1707386910200-1e150f7b8037', '1591604129939-f1efa4d9f7fa', '1771170983433-1576bc4a7eec', '1724191078796-8a997b989f43'].map(U),
+    priceNote: NOTE,
+    highlights: ['Umrah with guidance', 'Hotels near Masjid al-Haram', 'Ziyarat in Makkah and Madinah', 'Prayers at Al-Masjid an-Nabawi'],
+    stops: [
+      { name: 'Makkah', nights: 'About half the stay', activities: ['Umrah', 'Prayers at Masjid al-Haram', 'Ziyarat: Mina, Arafat, Jabal al-Noor'] },
+      { name: 'Madinah', nights: 'About half the stay', activities: ['Prayers at Al-Masjid an-Nabawi', 'Ziyarat: Quba Mosque, Uhud'] },
+    ],
+    bestTime: 'All year (Ramadan is the busiest)',
+    faqs: [{ q: 'Which documents do I need?', a: 'A passport valid for at least 6 months, passport photos and the meningitis vaccination certificate. We apply for the Umrah visa.' }, { q: 'Can women travel without a mahram?', a: 'Current Saudi rules allow women to perform Umrah without a mahram. We confirm the latest rule when you book.' }, CHANGE],
+  },
+}
