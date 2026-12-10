@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { motion, AnimatePresence, LayoutGroup, MotionConfig } from 'framer-motion'
 import { Check, Crown, Star, Sparkles, Plane, Car, MessageCircle, X, MapPin, CalendarDays } from 'lucide-react'
@@ -52,7 +51,7 @@ const ALT = {
 }
 
 /* Card images: 1 column on phones, 2 from md, 3 from lg. */
-const cardImg = (p) => ({
+export const cardImg = (p) => ({
   ...photo(p.img, { sizes: '(min-width: 1024px) 31vw, (min-width: 768px) 46vw, 100vw', widths: [480, 768, 1080] }),
   alt: ALT[p.img.match(/photo-(\d+)/)?.[1]] ?? `${p.name}, ${p.region}`,
 })
@@ -118,81 +117,67 @@ function DrawCheck({ delay = 0 }) {
 const hasDetails = (p) => Boolean(p.stops?.length || p.days?.length || p.highlights?.length || p.notes || p.bestTime)
 
 /* The full itinerary: every destination with its activities, the day-by-day plan, highlights and notes. */
-function PackageDetails({ p, tier, onClose }) {
+/** The full package: highlights, where you go, day by day, the chosen tier, exclusions, notes. Used by the package's own page. */
+export function PackageSections({ p, tier }) {
   const t = p.tiers[tier]
-  const ref = useRef(null)
-  useEffect(() => {
-    const prev = document.activeElement
-    ref.current?.focus()
-    const key = (e) => { if (e.key === 'Escape') onClose() }
-    document.addEventListener('keydown', key)
-    document.body.style.overflow = 'hidden'
-    return () => { document.removeEventListener('keydown', key); document.body.style.overflow = ''; prev?.focus?.() }
-  }, [onClose])
-  const msg = `Hello Pro Tours & Travel Solutions, please share today's quote for ${p.name} — ${tier} tier (${p.nights}).\nTravel dates: \nNumber of travellers: `
   const H = 'font-display text-[0.72rem] font-bold tracking-[0.18em] text-slate-500 uppercase'
-  return createPortal(
-    <div className="fixed inset-0 z-[90] flex items-end justify-center bg-navy-950/70 p-0 md:items-center md:p-6" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
-      <div role="dialog" aria-modal="true" aria-label={`${p.name}: full itinerary`} tabIndex={-1} ref={ref} className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-t-3xl bg-white outline-none md:rounded-3xl">
-        <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-slate-200 bg-white px-6 py-4">
-          <div><p className={H}>{p.region} · {p.nights} · {tier}</p><h2 className="text-[1.4rem] text-balance">{p.name}</h2></div>
-          <button type="button" onClick={onClose} aria-label="Close" className="grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-sand"><X size={20} /></button>
-        </div>
-        <div className="grid gap-7 px-6 py-6">
-          {p.highlights?.length > 0 && (
-            <section><h3 className={H}>Highlights</h3>
-              <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">{p.highlights.map((h) => <li key={h} className="flex gap-2"><Check size={15} strokeWidth={3} className="mt-1 shrink-0 text-brand-500" aria-hidden="true" /><span>{h}</span></li>)}</ul>
-            </section>
-          )}
-          {p.stops?.length > 0 && (
-            <section><h3 className={H}>Where you go</h3>
-              <ol className="mt-3 grid gap-4">
-                {p.stops.map((s, i) => (
-                  <li key={i} className="grid grid-cols-[2rem_1fr] gap-3">
-                    <span className="grid h-8 w-8 place-items-center rounded-full bg-navy-950 text-[0.85rem] font-bold text-white">{i + 1}</span>
-                    <div>
-                      <p className="font-display text-[1.1rem] font-bold text-ink"><MapPin size={15} className="mr-1 inline text-brand-500" aria-hidden="true" />{s.name}{s.nights && <span className="ml-2 text-[0.85rem] font-semibold text-slate-500">{s.nights}</span>}</p>
-                      {s.hotel && <p className="text-[0.88rem] text-slate-600">Stay: {s.hotel}</p>}
-                      {s.desc && <p className="mt-1 text-pretty">{s.desc}</p>}
-                      {s.activities?.length > 0 && <ul className="mt-2 flex flex-wrap gap-2">{s.activities.map((a) => <li key={a} className="rounded-full bg-sand px-3 py-1 text-[0.85rem] font-semibold text-navy-900">{a}</li>)}</ul>}
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </section>
-          )}
-          {p.days?.length > 0 && (
-            <section><h3 className={H}>Day by day</h3>
-              <ol className="mt-3 grid gap-3">
-                {p.days.map((d, i) => (
-                  <li key={i} className="rounded-xl border border-slate-200 p-4">
-                    <p className="font-display font-bold text-ink"><CalendarDays size={15} className="mr-1.5 inline text-brand-500" aria-hidden="true" />Day {i + 1}: {d.title}</p>
-                    {d.details && <p className="mt-1 text-[0.95rem] text-slate-700 text-pretty">{d.details}</p>}
-                  </li>
-                ))}
-              </ol>
-            </section>
-          )}
-          <section><h3 className={H}>{tier} tier</h3>
-            <p className="mt-2 font-display font-bold text-ink">Stay: {t.hotel}</p>
-            <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">{t.inc.map((x) => <li key={x} className="flex gap-2"><Check size={15} strokeWidth={3} className="mt-1 shrink-0 text-brand-500" aria-hidden="true" /><span>{x}</span></li>)}</ul>
-          </section>
-          {p.exc?.length > 0 && <section><h3 className={H}>Not included</h3><p className="mt-2 text-[0.92rem] text-slate-600">{p.exc.join('; ')}.</p></section>}
-          {(p.bestTime || p.notes) && (
-            <section className="rounded-xl bg-sand/70 p-4 text-[0.92rem]">
-              {p.bestTime && <p><strong>Best time to go:</strong> {p.bestTime}</p>}
-              {p.notes && <p className="mt-1 whitespace-pre-line text-pretty"><strong>Good to know:</strong> {p.notes}</p>}
-            </section>
-          )}
-          <a href={waLink(msg)} target="_blank" rel="noopener noreferrer" className="btn btn-wa justify-center"><MessageCircle size={17} aria-hidden="true" /> Get today’s quote on WhatsApp</a>
-        </div>
-      </div>
-    </div>,
-    document.body
+  return (
+    <div className="grid gap-9">
+      {p.highlights?.length > 0 && (
+        <section><h2 className={H}>Highlights</h2>
+          <ul className="mt-3 grid gap-2 sm:grid-cols-2">{p.highlights.map((h) => <li key={h} className="flex gap-2"><Check size={16} strokeWidth={3} className="mt-1 shrink-0 text-brand-500" aria-hidden="true" /><span>{h}</span></li>)}</ul>
+        </section>
+      )}
+      {p.stops?.length > 0 && (
+        <section><h2 className={H}>Where you go</h2>
+          <ol className="mt-4 grid gap-5">
+            {p.stops.map((st, i) => (
+              <li key={i} className="grid grid-cols-[2.25rem_1fr] gap-3">
+                <span className="grid h-9 w-9 place-items-center rounded-full bg-navy-950 text-[0.9rem] font-bold text-white">{i + 1}</span>
+                <div>
+                  <p className="font-display text-[1.15rem] font-bold text-ink"><MapPin size={16} className="mr-1 inline text-brand-500" aria-hidden="true" />{st.name}{st.nights && <span className="ml-2 text-[0.88rem] font-semibold text-slate-500">{st.nights}</span>}</p>
+                  {st.hotel && <p className="text-[0.9rem] text-slate-600">Stay: {st.hotel}</p>}
+                  {st.desc && <p className="mt-1 text-pretty">{st.desc}</p>}
+                  {st.activities?.length > 0 && <ul className="mt-2 flex flex-wrap gap-2">{st.activities.map((a) => <li key={a} className="rounded-full bg-sand px-3 py-1 text-[0.85rem] font-semibold text-navy-900">{a}</li>)}</ul>}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+      {p.days?.length > 0 && (
+        <section><h2 className={H}>Day by day</h2>
+          <ol className="mt-4 grid gap-3">
+            {p.days.map((d, i) => (
+              <li key={i} className="rounded-2xl border border-slate-200 bg-white p-4 md:p-5">
+                <p className="font-display text-[1.02rem] font-bold text-ink"><CalendarDays size={16} className="mr-1.5 inline text-brand-500" aria-hidden="true" />{/^day\s*\d+/i.test(d.title) ? d.title : `Day ${i + 1}: ${d.title}`}</p>
+                {d.details && <p className="mt-1.5 text-[0.97rem] text-slate-700 text-pretty">{d.details}</p>}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+      <section><h2 className={H}>{tier} tier: what's included</h2>
+        <p className="mt-3 font-display font-bold text-ink">Stay: {t.hotel}</p>
+        <ul className="mt-2 grid gap-2 sm:grid-cols-2">{t.inc.map((x) => <li key={x} className="flex gap-2"><Check size={16} strokeWidth={3} className="mt-1 shrink-0 text-brand-500" aria-hidden="true" /><span>{x}</span></li>)}</ul>
+      </section>
+      {p.exc?.length > 0 && (
+        <section><h2 className={H}>Not included</h2>
+          <ul className="mt-3 grid gap-1.5 text-[0.95rem] text-slate-600">{p.exc.map((x) => <li key={x} className="flex gap-2"><X size={15} className="mt-1 shrink-0 text-slate-400" aria-hidden="true" /><span>{x}</span></li>)}</ul>
+        </section>
+      )}
+      {(p.bestTime || p.notes) && (
+        <section className="rounded-2xl bg-sand/70 p-5 text-[0.95rem]">
+          {p.bestTime && <p><strong>Best time to go:</strong> {p.bestTime}</p>}
+          {p.notes && <p className="mt-1.5 whitespace-pre-line text-pretty"><strong>Good to know:</strong> {p.notes}</p>}
+        </section>
+      )}
+    </div>
   )
 }
 
-function PackageCard({ p, tier, index, onDetails }) {
+function PackageCard({ p, tier, index }) {
+  const to = `/packages/${p.id}`
   const t = p.tiers[tier]
   const Mode = modeIcon(p)
   const bestFor = p.cats.map((c) => BEST_FOR[c]).filter(Boolean)
@@ -210,7 +195,7 @@ function PackageCard({ p, tier, index, onDetails }) {
       transition={{ duration: 0.7, delay, ease: EASE }}
       className="pk-ticket group flex h-full flex-col border border-slate-200 bg-white"
     >
-      <div className="relative aspect-[16/10] overflow-hidden">
+      <Link to={to} className="relative block aspect-[16/10] overflow-hidden" aria-label={`${p.name}: view package`}>
         <img
           {...img}
           width={1080}
@@ -222,7 +207,7 @@ function PackageCard({ p, tier, index, onDetails }) {
         <span className="absolute bottom-3 left-3 rounded-md bg-navy-950/85 px-2.5 py-1 font-display text-[0.8rem] font-bold tracking-wide text-white">
           {p.nights}
         </span>
-      </div>
+      </Link>
 
       <div className="relative flex flex-1 flex-col px-6 pt-5 pb-6">
         {/* The package badge, rubber-stamped in the corner */}
@@ -237,7 +222,7 @@ function PackageCard({ p, tier, index, onDetails }) {
           <span className="block font-display text-[0.7rem] font-bold tracking-[0.2em] text-slate-500 uppercase">Destination</span>
           <span className="block font-display text-[0.98rem] leading-snug font-bold text-ink">{p.stops?.length > 1 ? p.stops.map((s) => s.name).join(' · ') : p.region}</span>
         </div>
-        <h3 className="mt-3 text-[1.24rem] text-balance">{p.name}</h3>
+        <h3 className="mt-3 text-[1.24rem] text-balance"><Link to={to} className="hover:text-brand-600 hover:underline hover:decoration-brand-500/40 hover:underline-offset-4">{p.name}</Link></h3>
 
         {/* Route line: draws once as the ticket lands */}
         <div aria-hidden="true" className="mt-4 flex items-center gap-2 text-slate-400">
@@ -261,11 +246,9 @@ function PackageCard({ p, tier, index, onDetails }) {
         </div>
 
         <p className="mt-4 text-[1rem] text-pretty">{p.desc}</p>
-        {hasDetails(p) && (
-          <button type="button" onClick={onDetails} className="mt-3 w-fit font-semibold text-brand-500 underline decoration-brand-500/30 underline-offset-4 hover:decoration-brand-500">
-            See the full itinerary &amp; activities<span className="sr-only"> for {p.name}</span>
-          </button>
-        )}
+        <Link to={to} className="mt-3 w-fit font-semibold text-brand-500 underline decoration-brand-500/30 underline-offset-4 hover:decoration-brand-500">
+          {hasDetails(p) ? 'See the full itinerary & activities' : 'View package details'}<span className="sr-only"> for {p.name}</span>
+        </Link>
 
         {bestFor.length > 0 && (
           <p className="mt-4 flex flex-wrap items-center gap-2">
@@ -340,7 +323,6 @@ function PackageCard({ p, tier, index, onDetails }) {
 export default function Packages() {
   const [filter, setFilter] = useState('all')
   const [tier, setTier] = useState('Deluxe')
-  const [detail, setDetail] = useState(null)
 
   const all = usePackages()
   const list = useMemo(
@@ -502,11 +484,10 @@ export default function Packages() {
           <motion.div layout className="grid gap-7 md:grid-cols-2 lg:grid-cols-3">
             <AnimatePresence mode="popLayout">
               {list.map((p, i) => (
-                <PackageCard key={`${p.id}-${tier}`} p={p} tier={tier} index={i} onDetails={() => setDetail(p.id)} />
+                <PackageCard key={`${p.id}-${tier}`} p={p} tier={tier} index={i} />
               ))}
             </AnimatePresence>
           </motion.div>
-          {detail && all.find((x) => x.id === detail) && <PackageDetails p={all.find((x) => x.id === detail)} tier={tier} onClose={() => setDetail(null)} />}
 
           {!list.length && (
             <p className="py-16 text-center">

@@ -6,7 +6,7 @@
    route's static HTML for crawlers that don't run JavaScript
    (most AI/answer engines and link-preview bots).
    ============================================================ */
-import { BIZ, FAQS } from './data/site.js'
+import { BIZ, FAQS, PACKAGES } from './data/site.js'
 import { UMRAH_FAQS } from './data/umrah.js'
 
 /** FAQs that are visible on a page get matching FAQPage structured data. */
@@ -31,6 +31,14 @@ export const ROUTES = {
   '/privacy': ['Privacy Policy | Pro Tours & Travel Solutions', 'How Pro Tours & Travel Solutions collects, uses and protects your personal data, and how to exercise your rights under India\'s DPDP Act.', 'Privacy policy'],
   '/refund-policy': ['Cancellation & Refund Policy | Pro Tours & Travel Solutions', 'Cancellation charges and refund timelines for flights, hotels, tour packages, visas and Umrah booked with Pro Tours & Travel Solutions.', 'Cancellation & refunds'],
   '/disclaimer': ['Disclaimer | Pro Tours & Travel Solutions', 'Important information about visas, Hajj & Umrah, supplier terms and the accuracy of information on this website.', 'Disclaimer'],
+}
+
+/* Each tour package has its own page, /packages/<id>, pre-rendered from the packages that ship with the site.
+   (Packages added later in the CRM are served by the same page through a rewrite in vercel.json.) */
+for (const p of PACKAGES) {
+  if (p.hidden) continue
+  const clip = (s, n) => (s.length > n ? `${s.slice(0, n - 1).replace(/\s+\S*$/, '')}…` : s)
+  ROUTES[`/packages/${p.id}`] = [clip(`${p.name} (${p.nights}) | Pro Tours`, 70), clip(`${p.nights} ${p.region} holiday from Bengaluru: ${p.desc}`, 160), p.name]
 }
 
 export const NOT_FOUND = ['Page not found | Pro Tours & Travel Solutions', 'This page does not exist. Find flights, holidays, visas and Umrah from our Bengaluru travel desk.']
