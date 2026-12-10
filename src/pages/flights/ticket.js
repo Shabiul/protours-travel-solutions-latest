@@ -49,7 +49,7 @@ export const TICKET_TERMS = [
   'Full terms: www.protoursandtravelsolutions.com/terms   |   Refund policy: www.protoursandtravelsolutions.com/refund-policy',
 ]
 
-const LOGO_RATIO = 209 / 1200 // public/logo.png is 1200 x 209
+const LOGO_RATIO = 440 / 1200 // public/logo.png is 1200 x 440
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
@@ -120,7 +120,7 @@ export function drawTickets(doc, { orderRef, amount, tickets, logo, issuedOn = n
     /* ===================== part 1: booking, flights, passengers ===================== */
     if (ti) doc.addPage()
     if (sample) watermark(doc, sample)
-    if (logo) doc.addImage(logo, /^data:image\/jpe?g/.test(logo) ? 'JPEG' : 'PNG', M, 11, 60, 60 * LOGO_RATIO, 'logo', 'FAST')
+    if (logo) doc.addImage(logo, /^data:image\/jpe?g/.test(logo) ? 'JPEG' : 'PNG', M, 10, 46, 46 * LOGO_RATIO, 'logo', 'FAST')
     doc.setFont('helvetica', 'bold').setFontSize(9.5).setTextColor(...NAVY).text(TICKET_AGENCY.name, W - M, 14, { align: 'right' })
     doc.setFont('helvetica', 'normal').setFontSize(7.4).setTextColor(...GREY)
     const [l1, l2, mob, mail, web] = TICKET_AGENCY.lines
@@ -437,7 +437,7 @@ export function drawReceipt(doc, r, { logo, sample = '' } = {}) {
   const W = 210, M = 14
   if (sample) watermark(doc, sample)
   let y = 12
-  if (logo) doc.addImage(logo, /^data:image\/jpe?g/.test(logo) ? 'JPEG' : 'PNG', M, y, 66, 66 * LOGO_RATIO, 'logo', 'FAST')
+  if (logo) doc.addImage(logo, /^data:image\/jpe?g/.test(logo) ? 'JPEG' : 'PNG', M, y, 46, 46 * LOGO_RATIO, 'logo', 'FAST')
   doc.setTextColor(...NAVY).setFont('helvetica', 'bold').setFontSize(8.5).text(TICKET_AGENCY.name, W - M, y + 2, { align: 'right' })
   doc.setFont('helvetica', 'normal').setFontSize(7.8).setTextColor(...GREY)
   TICKET_AGENCY.lines.forEach((l, i) => doc.text(l, W - M, y + 6.5 + i * 3.7, { align: 'right' }))

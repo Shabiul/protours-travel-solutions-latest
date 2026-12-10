@@ -52,7 +52,7 @@ export default function Footer() {
           {/* Brand */}
           <div className="sm:col-span-2 lg:col-span-1">
             <Link to="/" className="mb-6 inline-block" aria-label={`${BIZ.name} — home`}>
-              <img src="/logo-white.png" alt={BIZ.name} width={1200} height={209} className="h-11 w-auto" />
+              <img src="/logo-white.png" alt={BIZ.name} width={1200} height={440} className="h-20 w-auto" />
             </Link>
             <p className="max-w-sm text-[1.02rem] text-pretty">
               {BIZ.tagline}. Air tickets, hotels, holidays and Umrah, plus visa and insurance consultancy, from our office in

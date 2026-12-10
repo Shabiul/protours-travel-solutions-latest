@@ -108,8 +108,8 @@ export default function Navbar() {
               src={overHero ? '/logo-white.png' : '/logo.png'}
               alt={BIZ.name}
               width={1200}
-              height={209}
-              className="h-[30px] w-auto min-[360px]:h-9 min-[400px]:h-10 sm:h-12 xl:h-10" /* smaller on narrow phones so the menu button stays on screen */
+              height={440}
+              className="h-[44px] w-auto min-[400px]:h-12 sm:h-14 xl:h-[52px]" /* logo is 1200 x 440; smaller on narrow phones so the menu button stays on screen */
             />
           </Link>
 

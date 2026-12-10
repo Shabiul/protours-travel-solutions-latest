@@ -497,7 +497,7 @@ export function Preloader() {
       </div>
       <div data-pl-inner className="relative grid h-full place-items-center px-6">
         <div className="flex w-full max-w-sm flex-col items-center">
-          <img data-pl-logo src="/logo-white.png" alt="" width={1200} height={209} className="h-12 w-auto sm:h-14" />
+          <img data-pl-logo src="/logo-white.png" alt="" width={1200} height={440} className="h-20 w-auto sm:h-24" />
           <div className="relative mt-8 h-px w-full">
             <span data-pl-line className="absolute inset-0 origin-left bg-gradient-to-r from-brand-400 via-gold-500 to-gold-400" />
             <svg data-pl-plane viewBox="0 0 24 24" className="absolute top-1/2 h-5 w-5 -translate-y-1/2 rotate-45 fill-gold-400">

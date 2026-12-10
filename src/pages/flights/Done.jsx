@@ -30,7 +30,7 @@ export default function Done({ done, contactEmail, onNew }) {
         {done.results.map((r, i) => (
           <article key={i} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b-2 border-brand-500 px-5 py-4">
-              <img src="/logo.png" alt="Pro Tours & Travel Solutions" width="1200" height="209" className="h-9 w-auto max-w-full" />
+              <img src="/logo.png" alt="Pro Tours & Travel Solutions" width="1200" height="440" className="h-14 w-auto max-w-full" />
               <address className="text-[0.74rem] leading-snug text-slate-600 not-italic sm:text-right">
                 <strong className="block text-ink">{TICKET_AGENCY.name}</strong>
                 {TICKET_AGENCY.lines.map((l) => <span key={l} className="block">{l}</span>)}
