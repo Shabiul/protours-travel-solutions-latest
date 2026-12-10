@@ -5,6 +5,8 @@ import { motion, AnimatePresence } from 'framer-motion'
 import {
   ArrowLeft, Check, X, MessageCircle, Phone, CalendarDays, MapPin, Images, ChevronLeft, ChevronRight, ChevronDown,
   Share2, Minus, Plus, Moon, Sun, Hotel, Loader2, CheckCircle2, Crown, Star, Sparkles,
+  PlaneLanding, PlaneTakeoff, Plane, BedDouble, CableCar, Sailboat, Flower2, Landmark, MountainSnow, Mountain, Car, Snowflake,
+  TreePine, ShoppingBag, Camera, Utensils, Ticket, Waves, Coffee, ShieldCheck, Users,
 } from 'lucide-react'
 
 import { BIZ, TIERS, waLink } from '../data/site.js'
@@ -27,6 +29,17 @@ const DEFAULT_FAQS = [
   { q: 'Is the price per person?', a: 'Prices are per guest on twin sharing unless stated otherwise. Single rooms, children and peak dates are priced separately; we confirm the final amount in writing before you book.' },
   { q: 'How do I book?', a: 'Send the form on this page or message us on WhatsApp. We check availability, send the confirmed itinerary and price, and book once you approve it.' },
 ]
+
+
+/** Picks an icon for an activity, day or inclusion from its wording, so CRM text gets a matching icon automatically. */
+const ICONS = [
+  [/airport|flight|arriv|depart|pick-?up|drop/i, Plane], [/gondola|cable|ropeway/i, CableCar], [/shikara|houseboat|boat|cruise|lake/i, Sailboat],
+  [/garden|flower|tulip|nishat|shalimar/i, Flower2], [/temple|mosque|masjid|fort|palace|monument|haram|church/i, Landmark],
+  [/snow|glacier|ski/i, Snowflake], [/valley|meadow|mountain|peak|trek/i, MountainSnow], [/pine|forest/i, TreePine], [/beach|sea|island|river|water/i, Waves],
+  [/breakfast|dinner|lunch|meal|food/i, Utensils], [/hotel|stay|night|resort/i, BedDouble], [/cab|car|drive|suv|transfer|sightseeing|day trip/i, Car],
+  [/ticket|entry|pass/i, Ticket], [/shop|market|road|bazaar/i, ShoppingBag], [/guide/i, Users], [/visa|insurance/i, ShieldCheck], [/leisure|evening|candle/i, Coffee],
+]
+const iconFor = (t) => (ICONS.find(([r]) => r.test(t)) || [0, Camera])[1]
 
 const big = (url) => photo(url, { sizes: '100vw', widths: [1080, 1600, 2400] })
 
@@ -304,7 +317,7 @@ function PackageView({ p, others }) {
             <p className="mt-3 text-[1.08rem] leading-relaxed text-slate-700 text-pretty">{p.desc}</p>
             {p.highlights?.length > 0 && (
               <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-                {p.highlights.map((h) => <li key={h} className="flex gap-3 rounded-2xl bg-sand/60 p-4"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand-500 text-white"><Check size={15} strokeWidth={3} aria-hidden="true" /></span><span className="font-semibold text-ink">{h}</span></li>)}
+                {p.highlights.map((h) => <li key={h} className="flex gap-3 rounded-2xl bg-sand/60 p-4">{(() => { const I = iconFor(h); return <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-500 text-white"><I size={17} aria-hidden="true" /></span> })()}<span className="self-center font-semibold text-ink">{h}</span></li>)}
               </ul>
             )}
           </section>
@@ -314,29 +327,43 @@ function PackageView({ p, others }) {
             <section id="route" className="scroll-mt-40">
               <p className={EYEBROW}>Route</p>
               <h2 className={H2}>Where you go</h2>
-              <ol className="mt-5 flex items-start gap-0 overflow-x-auto pb-2" aria-label="Destinations in order">
-                {p.stops.map((s, i) => (
-                  <li key={i} className="flex min-w-[8.5rem] flex-1 items-start">
-                    <button type="button" onClick={() => setStop(i)} aria-pressed={stop === i} className="group flex w-full flex-col items-center text-center">
-                      <span className="flex w-full items-center">
-                        <span className={`h-0.5 flex-1 ${i === 0 ? 'bg-transparent' : 'bg-slate-300'}`} />
-                        <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 font-display font-bold transition ${stop === i ? 'border-brand-500 bg-brand-500 text-white' : 'border-slate-300 bg-white text-navy-900 group-hover:border-brand-500'}`}>{i + 1}</span>
-                        <span className={`h-0.5 flex-1 ${i === p.stops.length - 1 ? 'bg-transparent' : 'bg-slate-300'}`} />
-                      </span>
-                      <span className={`mt-2 font-display text-[1rem] font-bold ${stop === i ? 'text-brand-600' : 'text-ink'}`}>{s.name}</span>
-                      {s.nights && <span className="text-[0.82rem] text-slate-500">{s.nights}</span>}
-                    </button>
-                  </li>
-                ))}
-              </ol>
-              <AnimatePresence mode="wait">
-                <motion.div key={stop} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} className="mt-4 rounded-2xl border border-slate-200 bg-white p-5">
-                  <p className="font-display text-[1.15rem] font-bold text-ink">{p.stops[stop].name}{p.stops[stop].nights && <span className="ml-2 text-[0.88rem] font-semibold text-slate-500">{p.stops[stop].nights}</span>}</p>
-                  {p.stops[stop].hotel && <p className="mt-0.5 text-[0.9rem] text-slate-600"><Hotel size={14} className="mr-1 inline" aria-hidden="true" />{p.stops[stop].hotel}</p>}
-                  {p.stops[stop].desc && <p className="mt-2 text-pretty">{p.stops[stop].desc}</p>}
-                  {p.stops[stop].activities?.length > 0 && <ul className="mt-3 flex flex-wrap gap-2">{p.stops[stop].activities.map((a) => <li key={a} className="rounded-full bg-sand px-3 py-1 text-[0.86rem] font-semibold text-navy-900">{a}</li>)}</ul>}
-                </motion.div>
-              </AnimatePresence>
+              <div className="mt-5 overflow-hidden rounded-3xl bg-navy-950 text-white">
+                <ol className="flex items-center gap-2 overflow-x-auto px-5 py-6 [scrollbar-width:none]" aria-label="Destinations in order">
+                  <li className="flex shrink-0 flex-col items-center gap-1 text-white/70"><span className="grid h-10 w-10 place-items-center rounded-full bg-white/10"><PlaneLanding size={18} aria-hidden="true" /></span><span className="text-[0.75rem] font-semibold">Arrive</span></li>
+                  {p.stops.map((s, i) => (
+                    <li key={i} className="flex shrink-0 items-center gap-2">
+                      <span aria-hidden="true" className="w-8 border-t-2 border-dashed border-white/30 md:w-12" />
+                      <button type="button" onClick={() => setStop(i)} aria-pressed={stop === i}
+                        className={`flex items-center gap-3 rounded-2xl px-4 py-3 text-left transition ${stop === i ? 'bg-gold-500 text-navy-950 shadow-lg' : 'bg-white/8 text-white ring-1 ring-white/15 hover:bg-white/15'}`}>
+                        <span className={`grid h-9 w-9 place-items-center rounded-full font-display font-bold ${stop === i ? 'bg-navy-950 text-gold-400' : 'bg-white/15'}`}>{i + 1}</span>
+                        <span><span className="block font-display text-[1.02rem] leading-tight font-bold">{s.name}</span>{s.nights && <span className={`flex items-center gap-1 text-[0.78rem] font-semibold ${stop === i ? 'text-navy-900/75' : 'text-white/65'}`}><BedDouble size={13} aria-hidden="true" />{s.nights}</span>}</span>
+                      </button>
+                    </li>
+                  ))}
+                  <li className="flex shrink-0 items-center gap-2"><span aria-hidden="true" className="w-8 border-t-2 border-dashed border-white/30 md:w-12" /><span className="flex flex-col items-center gap-1 text-white/70"><span className="grid h-10 w-10 place-items-center rounded-full bg-white/10"><PlaneTakeoff size={18} aria-hidden="true" /></span><span className="text-[0.75rem] font-semibold">Depart</span></span></li>
+                </ol>
+                <AnimatePresence mode="wait">
+                  <motion.div key={stop} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }} className="m-2 mt-0 rounded-[1.25rem] bg-white p-5 text-ink md:p-6">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                      <p className="flex items-center gap-2 font-display text-[1.3rem] font-bold"><MapPin size={20} className="text-brand-500" aria-hidden="true" />{p.stops[stop].name}</p>
+                      {p.stops[stop].nights && <span className="inline-flex items-center gap-1 rounded-full bg-sand px-3 py-1 text-[0.82rem] font-bold text-navy-900"><Moon size={13} aria-hidden="true" />{p.stops[stop].nights}</span>}
+                      {p.stops[stop].hotel && <span className="inline-flex items-center gap-1 text-[0.88rem] text-slate-600"><Hotel size={14} aria-hidden="true" />{p.stops[stop].hotel}</span>}
+                    </div>
+                    {p.stops[stop].desc && <p className="mt-2 text-slate-700 text-pretty">{p.stops[stop].desc}</p>}
+                    {p.stops[stop].activities?.length > 0 && (
+                      <ul className="mt-4 grid gap-2.5 sm:grid-cols-2">
+                        {p.stops[stop].activities.map((a) => { const I = iconFor(a); return (
+                          <li key={a} className="flex items-center gap-3 rounded-xl border border-slate-200 p-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-500/10 text-brand-600"><I size={19} aria-hidden="true" /></span><span className="text-[0.93rem] font-semibold">{a}</span></li>
+                        ) })}
+                      </ul>
+                    )}
+                    {p.stops.length > 1 && <div className="mt-4 flex justify-between text-[0.88rem] font-bold">
+                      <button type="button" disabled={stop === 0} onClick={() => setStop(stop - 1)} className="inline-flex items-center gap-1 text-brand-500 disabled:invisible"><ChevronLeft size={16} />{p.stops[stop - 1]?.name}</button>
+                      <button type="button" disabled={stop === p.stops.length - 1} onClick={() => setStop(stop + 1)} className="inline-flex items-center gap-1 text-brand-500 disabled:invisible">Next: {p.stops[stop + 1]?.name}<ChevronRight size={16} /></button>
+                    </div>}
+                  </motion.div>
+                </AnimatePresence>
+              </div>
             </section>
           )}
 
@@ -353,7 +380,7 @@ function PackageView({ p, others }) {
                   const title = /^day\s*\d+\s*[:\-–]?\s*/i.test(d.title) ? d.title.replace(/^day\s*\d+\s*[:\-–]?\s*/i, '') : d.title
                   return (
                     <li key={i} className="relative pl-12">
-                      <span className={`absolute top-3 left-0 grid h-[2.2rem] w-[2.2rem] place-items-center rounded-full font-display text-[0.85rem] font-bold ${open ? 'bg-brand-500 text-white' : 'bg-white text-navy-900 ring-2 ring-slate-200'}`}>{i + 1}</span>
+                      <span className={`absolute top-3 left-0 grid h-[2.2rem] w-[2.2rem] place-items-center rounded-full font-display text-[0.85rem] font-bold ${open ? 'bg-brand-500 text-white' : 'bg-white text-brand-600 ring-2 ring-slate-200'}`}>{(() => { const I = iconFor(d.title + ' ' + (d.details || '')); return <I size={16} aria-hidden="true" /> })()}</span>
                       <div className="rounded-2xl border border-slate-200 bg-white">
                         <button type="button" aria-expanded={open} onClick={() => toggleDay(i)} className="flex w-full items-center justify-between gap-3 p-4 text-left">
                           <span><span className="block text-[0.75rem] font-bold tracking-wide text-slate-500 uppercase">Day {i + 1}</span><span className="font-display text-[1.04rem] font-bold text-ink">{title}</span></span>
@@ -389,7 +416,7 @@ function PackageView({ p, others }) {
                     <span className="mt-3 font-display text-[1.5rem] font-bold text-navy-950">{tt.price ? inr(tt.price) : 'On request'}</span>
                     <span className="text-[0.8rem] text-slate-500">{tt.price ? p.priceNote || 'per guest' : 'we quote for your dates'}</span>
                     <span className="mt-3 text-[0.9rem] font-semibold text-ink">{tt.hotel}</span>
-                    <ul className="mt-2 grid gap-1.5 text-[0.88rem] text-slate-700">{tt.inc.map((i) => <li key={i} className="flex gap-1.5"><Check size={14} strokeWidth={3} className="mt-0.5 shrink-0 text-brand-500" aria-hidden="true" />{i}</li>)}</ul>
+                    <ul className="mt-2 grid gap-1.5 text-[0.88rem] text-slate-700">{tt.inc.map((i) => { const I = iconFor(i); return <li key={i} className="flex gap-2"><I size={15} className="mt-0.5 shrink-0 text-brand-500" aria-hidden="true" />{i}</li> })}</ul>
                   </button>
                 )
               })}
