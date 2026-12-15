@@ -5,8 +5,14 @@
    (scripts/prerender.mjs), which bakes the same tags into each
    route's static HTML for crawlers that don't run JavaScript
    (most AI/answer engines and link-preview bots).
+
+   At build time the pre-renderer fetches the packages the owner has
+   edited in the CRM and exposes them as globalThis.__SSR_CONTENT__,
+   so the static HTML, sitemap and JSON-LD match the live catalogue.
+   In the browser that global does not exist and the packages that
+   ship with the site are used until the CRM's copy arrives.
    ============================================================ */
-import { BIZ, FAQS, PACKAGES } from './data/site.js'
+import { BIZ, FAQS, PACKAGES, TIERS } from './data/site.js'
 import { UMRAH_FAQS } from './data/umrah.js'
 
 /** FAQs that are visible on a page get matching FAQPage structured data. */
@@ -14,6 +20,10 @@ const PAGE_FAQS = { '/': FAQS, '/umrah': UMRAH_FAQS }
 
 export const SITE = 'https://www.protoursandtravelsolutions.com'
 export const OG_IMAGE = `${SITE}/og-image.jpg`
+
+/** The packages to publish: the CRM's copy at build time, otherwise the ones that ship with the site. */
+const SOURCE = (typeof globalThis !== 'undefined' && globalThis.__SSR_CONTENT__?.packages) || PACKAGES
+export const PACKAGE_LIST = SOURCE.filter((p) => p && !p.hidden)
 
 /** Route → [title, description, breadcrumb label]. Keep titles ≲ 60 chars
     and descriptions ≲ 160 chars so search results don't truncate them. */
@@ -33,32 +43,72 @@ export const ROUTES = {
   '/disclaimer': ['Disclaimer | Pro Tours & Travel Solutions', 'Important information about visas, Hajj & Umrah, supplier terms and the accuracy of information on this website.', 'Disclaimer'],
 }
 
-/* Each tour package has its own page, /packages/<id>, pre-rendered from the packages that ship with the site.
-   (Packages added later in the CRM are served by the same page through a rewrite in vercel.json.) */
-for (const p of PACKAGES) {
-  if (p.hidden) continue
-  const clip = (s, n) => (s.length > n ? `${s.slice(0, n - 1).replace(/\s+\S*$/, '')}…` : s)
-  ROUTES[`/packages/${p.id}`] = [clip(`${p.name} (${p.nights}) | Pro Tours`, 70), clip(`${p.nights} ${p.region} holiday from Bengaluru: ${p.desc}`, 160), p.name]
+/* ---------- Packages: one page each, /packages/<id> ---------- */
+
+const clip = (s, n) => (s.length > n ? `${s.slice(0, n - 1).replace(/\s+\S*$/, '')}…` : s)
+const inr = (n) => '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN')
+
+/** Lowest published tier price for a package, or null while it is "on request". */
+export const fromPrice = (p) => {
+  const prices = TIERS.map((t) => Number(p.tiers?.[t]?.price)).filter((n) => n > 0)
+  return prices.length ? Math.min(...prices) : null
+}
+
+/** [title, description, label] for one package. */
+export const metaForPackage = (p) => {
+  const from = fromPrice(p)
+  return [
+    clip(`${p.name} (${p.nights}) | Pro Tours`, 70),
+    clip(`${p.nights} ${p.region} holiday from Bengaluru${from ? `, from ${inr(from)} per guest` : ''}: ${p.desc}`, 160),
+    p.name,
+  ]
+}
+
+/** Social-preview picture: Unsplash photos are cropped to the 1200x630 card shape; other addresses are used as they are. */
+export const ogImage = (url) => (/^https:\/\/images\.unsplash\.com\//.test(url || '')
+  ? `${url.split('?')[0]}?auto=format&fit=crop&w=1200&h=630&q=80`
+  : url || OG_IMAGE)
+
+const IMAGES = {}
+for (const p of PACKAGE_LIST) {
+  ROUTES[`/packages/${p.id}`] = metaForPackage(p)
+  IMAGES[`/packages/${p.id}`] = ogImage(p.img)
 }
 
 export const NOT_FOUND = ['Page not found | Pro Tours & Travel Solutions', 'This page does not exist. Find flights, holidays, visas and Umrah from our Bengaluru travel desk.']
 
 export const metaFor = (path) => ROUTES[path] || NOT_FOUND
 export const canonicalFor = (path) => `${SITE}${path === '/' ? '/' : path}`
+export const imageFor = (path) => IMAGES[path] || OG_IMAGE
 
 /* ---------- Structured data ---------- */
 
+const AGENCY_ID = `${SITE}/#agency`
+
+const SERVICES = [
+  ['Flight booking', 'Domestic and international air tickets with fare rules explained'],
+  ['Hotel booking', 'Hotels in India and abroad with confirmed vouchers'],
+  ['Tour packages', 'Economy, Deluxe and Premium holiday packages with inclusions and exclusions listed'],
+  ['Hajj & Umrah', 'Umrah visa, flights and hotels near the Haram, with Ziyarat tours'],
+  ['Visa consultancy', 'Visa guidance and file checking for Indian passport holders'],
+  ['Passport assistance', 'Fresh, renewal and tatkal passport help'],
+  ['Travel insurance advice', 'Guidance on choosing a policy; policies are issued by insurers'],
+]
+
 const agency = {
   '@type': 'TravelAgency',
-  '@id': `${SITE}/#agency`,
+  '@id': AGENCY_ID,
   name: BIZ.name,
   url: `${SITE}/`,
   logo: `${SITE}/logo.png`,
   image: OG_IMAGE,
+  description: ROUTES['/'][1],
   telephone: '+91-99005-17604',
   email: BIZ.email2,
   foundingDate: String(BIZ.since),
   priceRange: 'On request',
+  currenciesAccepted: 'INR',
+  hasMap: BIZ.mapsUrl,
   address: {
     '@type': 'PostalAddress',
     streetAddress: '21/1, G-2 Plain Street, A.M. Plaza, Ground Floor, Hospital Road, Near Infantry Road',
@@ -67,6 +117,14 @@ const agency = {
     postalCode: '560001',
     addressCountry: 'IN',
   },
+  contactPoint: [{
+    '@type': 'ContactPoint',
+    contactType: 'customer service',
+    telephone: '+91-99005-17604',
+    email: BIZ.email2,
+    areaServed: 'IN',
+    availableLanguage: ['English'],
+  }],
   areaServed: [{ '@type': 'City', name: 'Bengaluru' }, { '@type': 'State', name: 'Karnataka' }, { '@type': 'Country', name: 'India' }],
   openingHoursSpecification: [{
     '@type': 'OpeningHoursSpecification',
@@ -75,6 +133,11 @@ const agency = {
     closes: '20:00',
   }],
   knowsAbout: ['Flight booking', 'Hotel booking', 'Tour packages', 'Visa consultancy', 'Passport assistance', 'Travel insurance advice', 'Umrah', 'Hajj'],
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Travel services',
+    itemListElement: SERVICES.map(([name, description]) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name, description } })),
+  },
   sameAs: [BIZ.instagram],
 }
 
@@ -84,7 +147,7 @@ const website = {
   url: `${SITE}/`,
   name: BIZ.name,
   inLanguage: 'en-IN',
-  publisher: { '@id': `${SITE}/#agency` },
+  publisher: { '@id': AGENCY_ID },
 }
 
 const faqPage = (items) => ({
@@ -96,30 +159,90 @@ const faqPage = (items) => ({
   })),
 })
 
+const TOURIST_TYPE = { honeymoon: 'Honeymooners', family: 'Families' }
+
+/** TouristTrip (plus Product when a price is published) for one package: itinerary, per-tier offers, photos. */
+function tripFor(p) {
+  const url = canonicalFor(`/packages/${p.id}`)
+  const offers = TIERS.filter((t) => Number(p.tiers?.[t]?.price) > 0).map((t) => ({
+    '@type': 'Offer',
+    name: `${t} tier`,
+    description: `${p.tiers[t].hotel}. Includes: ${(p.tiers[t].inc || []).join('; ')}. ${((p.priceNote || 'price per guest').replace(/^./, (c) => c.toUpperCase()))}.`,
+    price: Number(p.tiers[t].price),
+    priceCurrency: 'INR',
+    availability: 'https://schema.org/InStock',
+    url,
+    seller: { '@id': AGENCY_ID },
+  }))
+  const touristType = (p.cats || []).map((c) => TOURIST_TYPE[c]).filter(Boolean)
+  return {
+    '@type': offers.length ? ['TouristTrip', 'Product'] : 'TouristTrip',
+    '@id': `${url}#trip`,
+    name: p.name,
+    description: p.desc,
+    url,
+    image: [p.img, ...(p.gallery || [])].filter(Boolean).slice(0, 6),
+    ...(touristType.length ? { touristType } : {}),
+    provider: { '@id': AGENCY_ID },
+    ...(offers.length ? { brand: { '@id': AGENCY_ID }, offers } : {}),
+    ...(p.stops?.length ? {
+      itinerary: {
+        '@type': 'ItemList',
+        itemListElement: p.stops.map((s, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          item: { '@type': 'TouristDestination', name: s.name, ...(s.desc ? { description: s.desc } : {}) },
+        })),
+      },
+    } : {}),
+  }
+}
+
+const PAGE_TYPE = { '/about': 'AboutPage', '/contact': 'ContactPage', '/packages': 'CollectionPage', '/services': 'CollectionPage' }
+
 /** Every page gets the agency + site graph; inner pages add a breadcrumb;
-    pages that show FAQs on screen add a matching FAQPage. */
-export function jsonLdFor(path, { faqs } = {}) {
-  const [title, desc, label] = metaFor(path)
+    pages that show FAQs on screen add a matching FAQPage; package pages add the trip.
+    `pkg` lets the browser describe a package that is only in the CRM. */
+export function jsonLdFor(path, { faqs, pkg } = {}) {
+  const match = /^\/packages\/([^/]+)$/.exec(path)
+  const p = pkg || (match && PACKAGE_LIST.find((x) => x.id === match[1]))
+  const [title, desc, label] = p ? metaForPackage(p) : metaFor(path)
   const graph = [agency, website, {
-    '@type': 'WebPage',
+    '@type': p ? 'ItemPage' : (PAGE_TYPE[path] || 'WebPage'),
     '@id': `${canonicalFor(path)}#webpage`,
     url: canonicalFor(path),
     name: title,
     description: desc,
     isPartOf: { '@id': `${SITE}/#website` },
-    about: { '@id': `${SITE}/#agency` },
+    about: { '@id': AGENCY_ID },
     inLanguage: 'en-IN',
+    ...(p ? { mainEntity: { '@id': `${canonicalFor(path)}#trip` }, primaryImageOfPage: { '@type': 'ImageObject', url: ogImage(p.img) } } : {}),
   }]
-  if (path !== '/' && ROUTES[path]) {
+  if (path !== '/' && (p || ROUTES[path])) {
+    const crumbs = [{ name: 'Home', item: `${SITE}/` }]
+    if (p) crumbs.push({ name: ROUTES['/packages'][2], item: canonicalFor('/packages') })
+    crumbs.push({ name: label, item: canonicalFor(path) })
     graph.push({
       '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
-        { '@type': 'ListItem', position: 2, name: label, item: canonicalFor(path) },
-      ],
+      itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: c.item })),
+    })
+  }
+  if (p) {
+    graph.push(tripFor(p))
+    if (p.faqs?.length) graph.push(faqPage(p.faqs))
+  }
+  if (path === '/packages') {
+    graph.push({
+      '@type': 'ItemList',
+      '@id': `${canonicalFor(path)}#list`,
+      name: 'Tour packages from Bengaluru',
+      itemListElement: PACKAGE_LIST.map((x, i) => ({ '@type': 'ListItem', position: i + 1, url: canonicalFor(`/packages/${x.id}`), name: x.name })),
     })
   }
   const pageFaqs = faqs || PAGE_FAQS[path]
   if (pageFaqs?.length) graph.push(faqPage(pageFaqs))
   return { '@context': 'https://schema.org', '@graph': graph }
 }
+
+/** For the browser: the JSON-LD for a package as it is right now in the CRM. */
+export const jsonLdForPackage = (p) => jsonLdFor(`/packages/${p.id}`, { pkg: p })

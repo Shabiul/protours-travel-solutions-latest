@@ -15,7 +15,9 @@ const load = () => (inflight ||= fetch('/api/enquiry', { headers: { Accept: 'app
   .then((d) => (cache = d && typeof d === 'object' ? d : {})))
 
 function useContent(key, fallback) {
-  const [v, setV] = useState(() => cache?.[key] || fallback)
+  // At build time the pre-renderer provides the CRM's current content (globalThis.__SSR_CONTENT__); in the browser this is just the shipped fallback.
+  const seed = (typeof globalThis !== 'undefined' && globalThis.__SSR_CONTENT__?.[key]) || fallback
+  const [v, setV] = useState(() => cache?.[key] || seed)
   useEffect(() => {
     let on = true
     load().then((d) => { if (on && Array.isArray(d[key])) setV(d[key]) })

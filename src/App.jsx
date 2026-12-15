@@ -7,7 +7,7 @@ import Footer from './components/Footer.jsx'
 import FloatingActions from './components/FloatingActions.jsx'
 import SmoothScroll from './components/SmoothScroll.jsx'
 import { Preloader } from './components/fx.jsx'
-import { metaFor, canonicalFor, ROUTES } from './seo.js'
+import { metaFor, canonicalFor, imageFor, ROUTES } from './seo.js'
 
 // Home ships in the main bundle; every other route is code-split so the
 // first paint stays small.
@@ -58,6 +58,8 @@ const fade = {
    into each page's static HTML — both read src/seo.js). */
 function useRouteMeta(pathname) {
   useEffect(() => {
+    // A package page describes itself (title, canonical, social image and JSON-LD), including packages that exist only in the CRM.
+    if (/^\/packages\/[^/]+$/.test(pathname)) return
     const [title, desc] = metaFor(pathname)
     const known = Boolean(ROUTES[pathname])
     document.title = title
@@ -66,6 +68,8 @@ function useRouteMeta(pathname) {
     set('meta[property="og:title"]', 'content', title)
     set('meta[property="og:description"]', 'content', desc)
     set('meta[property="og:url"]', 'content', canonicalFor(pathname))
+    set('meta[property="og:image"]', 'content', imageFor(pathname))
+    set('meta[name="twitter:image"]', 'content', imageFor(pathname))
     set('meta[name="twitter:title"]', 'content', title)
     set('meta[name="twitter:description"]', 'content', desc)
     set('link[rel="canonical"]', 'href', canonicalFor(known ? pathname : '/'))

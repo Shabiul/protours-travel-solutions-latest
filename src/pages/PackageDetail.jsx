@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { Link, useParams } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-  ArrowLeft, Check, X, MessageCircle, Phone, CalendarDays, MapPin, Images, ChevronLeft, ChevronRight, ChevronDown,
+  Check, X, MessageCircle, Phone, CalendarDays, MapPin, Images, ChevronLeft, ChevronRight, ChevronDown,
   Share2, Minus, Plus, Moon, Sun, Hotel, Loader2, CheckCircle2, Crown, Star, Sparkles,
   PlaneLanding, PlaneTakeoff, Plane, BedDouble, CableCar, Sailboat, Flower2, Landmark, MountainSnow, Mountain, Car, Snowflake,
   TreePine, ShoppingBag, Camera, Utensils, Ticket, Waves, Coffee, ShieldCheck, Users,
@@ -12,6 +12,7 @@ import {
 import { BIZ, TIERS, waLink } from '../data/site.js'
 import { usePackages } from '../lib/content.js'
 import { photo } from '../lib/img.js'
+import { canonicalFor, jsonLdForPackage, metaForPackage, ogImage } from '../seo.js'
 import { iconFor as pickIcon } from '../lib/icons.js'
 import { cardImg } from './Packages.jsx'
 
@@ -69,7 +70,7 @@ function Lightbox({ photos, start, name, onClose }) {
           {photos.map((u, k) => (
             <button key={k} type="button" onClick={() => setI(k)} aria-label={`Photo ${k + 1}`} aria-current={k === i}
               className={`h-14 w-20 shrink-0 overflow-hidden rounded-md ring-2 transition ${k === i ? 'ring-gold-500' : 'opacity-55 ring-transparent hover:opacity-100'}`}>
-              <img {...photo(u, { sizes: '80px', widths: [160] })} alt="" className="h-full w-full object-cover" />
+              <img {...photo(u, { sizes: '80px', widths: [160] })} alt={`${name}, thumbnail ${k + 1}`} className="h-full w-full object-cover" />
             </button>
           ))}
         </div>
@@ -165,7 +166,29 @@ export default function PackageDetail() {
   const [waited, setWaited] = useState(false)
   useEffect(() => { const t = setTimeout(() => setWaited(true), 4000); return () => clearTimeout(t) }, [id])
   useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }) }, [id])
-  useEffect(() => { if (p) document.title = `${p.name} (${p.nights}) | Pro Tours` }, [p])
+  // Title, description, canonical, social image and JSON-LD for this package, from its CRM data (App.jsx leaves package pages to this).
+  useEffect(() => {
+    const set = (sel, attr, val) => document.querySelector(sel)?.setAttribute(attr, val)
+    if (!p) {
+      if (waited) { document.title = 'Package not available | Pro Tours'; set('meta[name="robots"]', 'content', 'noindex, follow') }
+      return undefined
+    }
+    const [title, desc] = metaForPackage(p)
+    const url = canonicalFor(`/packages/${p.id}`)
+    const img = ogImage(p.img)
+    document.title = title
+    set('meta[name="description"]', 'content', desc)
+    set('link[rel="canonical"]', 'href', url)
+    set('meta[name="robots"]', 'content', 'index, follow, max-image-preview:large, max-snippet:-1')
+    for (const [sel, v] of [['meta[property="og:title"]', title], ['meta[property="og:description"]', desc], ['meta[property="og:url"]', url], ['meta[property="og:image"]', img],
+      ['meta[name="twitter:title"]', title], ['meta[name="twitter:description"]', desc], ['meta[name="twitter:image"]', img]]) set(sel, 'content', v)
+    const own = document.querySelector('script[type="application/ld+json"]')
+    const el = own || Object.assign(document.createElement('script'), { type: 'application/ld+json' })
+    const before = own?.textContent
+    el.textContent = JSON.stringify(jsonLdForPackage(p))
+    if (!own) document.head.appendChild(el)
+    return () => { if (own) own.textContent = before; else el.remove() }
+  }, [p, waited])
 
   if (!p) {
     return (
@@ -245,14 +268,20 @@ function PackageView({ p, others }) {
     <article className="pb-24 lg:pb-0">
       {/* ---- photos ---- */}
       <div className="wrap pt-6 md:pt-8">
-        <Link to="/packages" className="inline-flex items-center gap-1.5 text-[0.95rem] font-semibold text-brand-500 hover:underline"><ArrowLeft size={17} aria-hidden="true" /> All packages</Link>
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-x-2 text-[0.92rem] font-semibold text-slate-600">
+          <Link to="/" className="hover:underline">Home</Link>
+          <span aria-hidden="true">/</span>
+          <Link to="/packages" className="hover:underline">Tour packages</Link>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page" className="text-ink">{p.name.split(' — ')[0]}</span>
+        </nav>
         <div className={`relative mt-4 grid gap-2 overflow-hidden rounded-3xl ${photos.length >= 5 ? 'md:grid-cols-4 md:grid-rows-2' : ''} h-[52vh] max-h-[560px] min-h-[300px]`}>
           <button type="button" onClick={() => setViewer(0)} className={`group relative overflow-hidden ${photos.length >= 5 ? 'md:col-span-2 md:row-span-2' : ''}`} aria-label="Open photo gallery">
             <img {...big(photos[0])} alt={`${p.name}, ${p.region}`} fetchPriority="high" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
           </button>
           {photos.length >= 5 && photos.slice(1, 5).map((u, k) => (
             <button key={u} type="button" onClick={() => setViewer(k + 1)} className="group relative hidden overflow-hidden md:block" aria-label={`Open photo ${k + 2}`}>
-              <img {...photo(u, { sizes: '25vw', widths: [480, 768] })} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.05]" />
+              <img {...photo(u, { sizes: '25vw', widths: [480, 768] })} alt={`${p.name}, photo ${k + 2}`} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.05]" />
             </button>
           ))}
           {photos.length > 1 && (
