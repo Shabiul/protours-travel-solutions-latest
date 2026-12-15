@@ -499,7 +499,7 @@ export default function Visa() {
                 <Parallax speed={0.1}>
                   <img
                     {...PASSPORT_IMG}
-                    alt="Passport application forms and supporting documents laid out on a desk"
+                    alt="Passport application forms and supporting documents laid out on a desk" title="Passport application forms and supporting documents laid out on a desk"
                     width={1000}
                     height={825}
                     loading="lazy"
@@ -568,7 +568,7 @@ export default function Visa() {
       <section aria-label="Visa application tips" className="relative isolate overflow-hidden bg-navy-950 py-20 md:py-28">
         <img
           {...TIPS_BG}
-          alt="" aria-hidden="true" loading="lazy" decoding="async"
+          alt="Traveller with a suitcase waiting at an airport gate as a plane takes off" title="Traveller with a suitcase waiting at an airport gate as a plane takes off" loading="lazy" decoding="async"
           width={1800} height={1200}
           className="absolute inset-0 -z-20 h-full w-full object-cover opacity-30"
         />

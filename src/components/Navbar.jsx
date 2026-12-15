@@ -87,7 +87,7 @@ export default function Navbar() {
               <MapPin size={14} aria-hidden="true" className="text-gold-500" />
               A.M. Plaza, Hospital Road, Shivaji Nagar, Bengaluru 560001
             </a>
-            <img src="/iata-logo.png" alt="IATA accredited travel agent" width={512} height={512} decoding="async" className="h-7 w-7 shrink-0" />
+            <img src="/iata-logo.png" alt="IATA accredited travel agent" title="IATA accredited travel agent" width={512} height={512} decoding="async" className="h-7 w-7 shrink-0" />
           </div>
         </div>
       </div>
@@ -106,7 +106,7 @@ export default function Navbar() {
             {/* White cut over the hero photography, full colour on the light bar */}
             <img
               src={overHero ? '/logo-white.png' : '/logo.png'}
-              alt={BIZ.name}
+              alt={BIZ.name} title={BIZ.name}
               width={1200}
               height={440}
               className="h-[44px] w-auto min-[400px]:h-12 sm:h-14 xl:h-[52px]" /* logo is 1200 x 440; smaller on narrow phones so the menu button stays on screen */
@@ -318,7 +318,7 @@ export default function Navbar() {
                   <Mail size={14} aria-hidden="true" /> <span className="sr-only">Email </span>{BIZ.email2}
                 </a>
                 <img
-                  src="/iata-logo.png" alt="IATA accredited travel agent"
+                  src="/iata-logo.png" alt="IATA accredited travel agent" title="IATA accredited travel agent"
                   width={512} height={512} loading="lazy" decoding="async"
                   className="mx-auto h-10 w-10 pt-2"
                 />

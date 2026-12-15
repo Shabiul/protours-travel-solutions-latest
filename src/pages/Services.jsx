@@ -194,7 +194,7 @@ function ServiceBlock({ s, i }) {
           <ImageReveal from={flip ? 'left' : 'right'} className={`relative rounded-3xl ${tall ? 'aspect-[4/4.4]' : 'aspect-[4/3.2]'}`}>
             <Parallax speed={0.12} className="absolute inset-0">
               <img
-                {...img}
+                {...img} title={img.alt}
                 width={1080}
                 height={864}
                 loading="lazy"
@@ -206,7 +206,7 @@ function ServiceBlock({ s, i }) {
           <div className={`absolute -bottom-8 hidden w-40 sm:block md:w-44 ${flip ? '-left-3' : '-right-3'}`}>
             <Parallax speed={-0.25}>
               <div>
-                <Polaroid src={s.img2} alt="" caption={null} rotate={flip ? -5 : 4} imgClassName="aspect-square" />
+                <Polaroid src={s.img2} alt={IMG2_ALT[s.title] || `${s.title} from Pro Tours, Bengaluru`} caption={null} rotate={flip ? -5 : 4} imgClassName="aspect-square" />
               </div>
             </Parallax>
           </div>
@@ -214,6 +214,16 @@ function ServiceBlock({ s, i }) {
       </div>
     </section>
   )
+}
+
+const IMG2_ALT = {
+  'Flight Booking': 'Aeroplane landing on a runway with mountains behind',
+  'Hotel Booking': 'Resort hotel with a swimming pool at dusk',
+  'Tailor-Made Packages': 'Traveller with a suitcase waiting at an airport gate as a plane takes off',
+  'Tour Packages': 'Sunset over a quiet tropical beach',
+  'Visa Consultancy': 'Magnifying glass over a document, checking a visa file',
+  'Passport Assistance': 'Old world map with currency notes from many countries',
+  'Umrah & Hajj': 'Minarets and domes of Al-Masjid an-Nabawi in Madinah',
 }
 
 export default function Services() {
@@ -283,7 +293,7 @@ export default function Services() {
                 <ImageReveal from="bottom" delay={i * 0.1} className="aspect-[16/10] rounded-2xl">
                   <img
                     {...EXTRA_IMG[i]}
-                    alt={e.alt}
+                    alt={e.alt} title={e.alt}
                     width={1080}
                     height={675}
                     loading="lazy"

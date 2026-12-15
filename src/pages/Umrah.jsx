@@ -459,7 +459,7 @@ export default function Umrah() {
         {/* Decorative backdrop behind the hero: eager, it is the first thing seen. */}
         <img
           {...BG_IMG}
-          alt=""
+          alt="Abraj Al Bait towers beside the Holy Mosque in Makkah" title="Abraj Al Bait towers beside the Holy Mosque in Makkah"
           width={2000}
           height={1333}
           decoding="async"

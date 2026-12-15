@@ -52,7 +52,7 @@ export default function Footer() {
           {/* Brand */}
           <div className="sm:col-span-2 lg:col-span-1">
             <Link to="/" className="mb-6 inline-block" aria-label={`${BIZ.name} — home`}>
-              <img src="/logo-white.png" alt={BIZ.name} width={1200} height={440} className="h-20 w-auto" />
+              <img src="/logo-white.png" alt={BIZ.name} title={BIZ.name} width={1200} height={440} className="h-20 w-auto" />
             </Link>
             <p className="max-w-sm text-[1.02rem] text-pretty">
               {BIZ.tagline}. Air tickets, hotels, holidays and Umrah, plus visa and insurance consultancy, from our office in
@@ -60,7 +60,7 @@ export default function Footer() {
             </p>
             <div className="mt-6 flex items-center gap-3.5">
               <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white p-1.5">
-                <img src="/iata-logo.png" alt="IATA Accredited Travel Agent" width={512} height={512} className="h-full w-full" />
+                <img src="/iata-logo.png" alt="IATA Accredited Travel Agent" title="IATA Accredited Travel Agent" width={512} height={512} className="h-full w-full" />
               </span>
               <span className="text-[0.95rem] leading-snug">
                 <span className="block font-display font-bold text-white">IATA accredited</span>

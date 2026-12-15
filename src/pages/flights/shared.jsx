@@ -73,7 +73,7 @@ export function AirlineMark({ code, name, size = 40 }) {
   if (LOGOS.has(c) && !broken) {
     return (
       <span className="grid shrink-0 place-items-center rounded-lg border border-slate-200 bg-white px-1.5" style={{ height: size, width: Math.round(size * 2.1) }}>
-        <img src={`/airlines/${c}.webp`} alt={name || c} loading="lazy" decoding="async" onError={() => setBroken(true)} className="max-h-[78%] max-w-full object-contain" />
+        <img src={`/airlines/${c}.webp`} alt={name || c} title={name || c} width={64} height={32} loading="lazy" decoding="async" onError={() => setBroken(true)} className="max-h-[78%] max-w-full object-contain" />
       </span>
     )
   }

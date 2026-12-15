@@ -28,7 +28,7 @@ export const PACKAGE_LIST = SOURCE.filter((p) => p && !p.hidden)
 /** Route → [title, description, breadcrumb label]. Keep titles ≲ 60 chars
     and descriptions ≲ 160 chars so search results don't truncate them. */
 export const ROUTES = {
-  '/': ['Pro Tours & Travel Solutions | Travel Agency in Bengaluru', 'A Bengaluru travel agency since 2009 and IATA-accredited agent: flights, hotels, visas, passports, tour packages, Hajj & Umrah, and visa & insurance consultancy. Hospital Road, Shivaji Nagar.', 'Home'],
+  '/': ['Pro Tours & Travel Solutions | Travel Agency in Bengaluru', 'Bengaluru travel agency since 2009, IATA-accredited: flights, hotels, tour packages, Hajj & Umrah, visa and passport help. Hospital Road, Shivaji Nagar.', 'Home'],
   '/services': ['Travel Services in Bengaluru: Flights, Hotels, Visas | Pro Tours', 'Flight and hotel booking, tailor-made and group tours, visa and passport consultancy, and Umrah, handled by one desk in Shivaji Nagar, Bengaluru.', 'Services'],
   '/packages': ['Tour Packages from Bengaluru: Dubai, Bali, Maldives | Pro Tours', 'Economy, Deluxe and Premium holiday packages from Bengaluru with inclusions and exclusions listed. Dubai, Maldives, Bali, Europe, Kerala, Kashmir and more.', 'Tour packages'],
   '/flights-hotels': ['Flight & Hotel Booking in Bengaluru | Pro Tours', 'Domestic and international air tickets and hotel bookings from Bengaluru, with fare rules explained and confirmed vouchers before you travel.', 'Flights & hotels'],

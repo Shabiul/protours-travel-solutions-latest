@@ -88,7 +88,8 @@ export function PageHero({ img, alt, eyebrow, title, sub, children, tall = false
       <img
         ref={imgRef}
         {...photo(img, { sizes: '100vw', widths: [640, 1080, 1440, 1920] })}
-        alt={alt}
+        width={1920} height={1080}
+        alt={alt} title={alt}
         className="absolute inset-0 -z-20 h-full w-full object-cover will-change-transform"
         fetchPriority="high"
       />

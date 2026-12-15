@@ -139,7 +139,7 @@ function IataSeal({ className = '', rotate = 9 }) {
       <div className="flex h-full w-full flex-col items-center justify-center rounded-full border border-dashed border-navy-900/70 text-navy-900">
         <span className="font-display text-[0.55rem] font-extrabold tracking-[0.26em] uppercase">Accredited</span>
         <img
-          src="/iata-logo.png" alt="IATA logo: Pro Tours is an IATA-accredited travel agent"
+          src="/iata-logo.png" alt="IATA logo: Pro Tours is an IATA-accredited travel agent" title="IATA logo: Pro Tours is an IATA-accredited travel agent"
           width={512} height={512} loading="lazy" decoding="async" className="my-1 h-11 w-11"
         />
         <span className="font-display text-[0.55rem] font-extrabold tracking-[0.26em] uppercase">Travel agent</span>
@@ -298,7 +298,7 @@ export default function About() {
                 <ImageReveal from={i % 2 ? 'right' : 'left'} className="rounded-xl">
                   <img
                     {...photo(v.img, { sizes: VALUE_SIZES, widths: [320, 480, 640, 960], quality: 72 })}
-                    alt={v.alt} width={900} height={563} loading="lazy" decoding="async"
+                    alt={v.alt} title={v.alt} width={900} height={563} loading="lazy" decoding="async"
                     className="aspect-[16/10] w-full object-cover"
                   />
                 </ImageReveal>

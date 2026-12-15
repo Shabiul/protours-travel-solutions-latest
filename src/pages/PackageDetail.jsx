@@ -57,7 +57,7 @@ function Lightbox({ photos, start, name, onClose }) {
       </div>
       <div className="relative flex min-h-0 flex-1 items-center justify-center px-2 md:px-16">
         <AnimatePresence mode="wait">
-          <motion.img key={i} {...big(photos[i])} alt={`${name}, photo ${i + 1}`} initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}
+          <motion.img key={i} {...big(photos[i])} width={1600} height={1000} alt={`${name}, photo ${i + 1}`} title={`${name}, photo ${i + 1}`} initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}
             className="max-h-full max-w-full rounded-lg object-contain" />
         </AnimatePresence>
         {photos.length > 1 && <>
@@ -70,7 +70,7 @@ function Lightbox({ photos, start, name, onClose }) {
           {photos.map((u, k) => (
             <button key={k} type="button" onClick={() => setI(k)} aria-label={`Photo ${k + 1}`} aria-current={k === i}
               className={`h-14 w-20 shrink-0 overflow-hidden rounded-md ring-2 transition ${k === i ? 'ring-gold-500' : 'opacity-55 ring-transparent hover:opacity-100'}`}>
-              <img {...photo(u, { sizes: '80px', widths: [160] })} alt={`${name}, thumbnail ${k + 1}`} className="h-full w-full object-cover" />
+              <img {...photo(u, { sizes: '80px', widths: [160] })} width={160} height={112} alt={`${name}, thumbnail ${k + 1}`} title={`${name}, thumbnail ${k + 1}`} className="h-full w-full object-cover" />
             </button>
           ))}
         </div>
@@ -277,11 +277,11 @@ function PackageView({ p, others }) {
         </nav>
         <div className={`relative mt-4 grid gap-2 overflow-hidden rounded-3xl ${photos.length >= 5 ? 'md:grid-cols-4 md:grid-rows-2' : ''} h-[52vh] max-h-[560px] min-h-[300px]`}>
           <button type="button" onClick={() => setViewer(0)} className={`group relative overflow-hidden ${photos.length >= 5 ? 'md:col-span-2 md:row-span-2' : ''}`} aria-label="Open photo gallery">
-            <img {...big(photos[0])} alt={`${p.name}, ${p.region}`} fetchPriority="high" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+            <img {...big(photos[0])} width={1600} height={1000} alt={`${p.name}, ${p.region}`} title={`${p.name}, ${p.region}`} fetchPriority="high" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
           </button>
           {photos.length >= 5 && photos.slice(1, 5).map((u, k) => (
             <button key={u} type="button" onClick={() => setViewer(k + 1)} className="group relative hidden overflow-hidden md:block" aria-label={`Open photo ${k + 2}`}>
-              <img {...photo(u, { sizes: '25vw', widths: [480, 768] })} alt={`${p.name}, photo ${k + 2}`} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.05]" />
+              <img {...photo(u, { sizes: '25vw', widths: [480, 768] })} width={768} height={600} alt={`${p.name}, photo ${k + 2}`} title={`${p.name}, photo ${k + 2}`} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.05]" />
             </button>
           ))}
           {photos.length > 1 && (
@@ -380,8 +380,8 @@ function PackageView({ p, others }) {
                       </ul>
                     )}
                     {p.stops.length > 1 && <div className="mt-4 flex justify-between text-[0.88rem] font-bold">
-                      <button type="button" disabled={stop === 0} onClick={() => setStop(stop - 1)} className="inline-flex items-center gap-1 text-brand-500 disabled:invisible"><ChevronLeft size={16} />{p.stops[stop - 1]?.name}</button>
-                      <button type="button" disabled={stop === p.stops.length - 1} onClick={() => setStop(stop + 1)} className="inline-flex items-center gap-1 text-brand-500 disabled:invisible">Next: {p.stops[stop + 1]?.name}<ChevronRight size={16} /></button>
+                      {stop > 0 ? <button type="button" onClick={() => setStop(stop - 1)} className="inline-flex items-center gap-1 text-brand-500"><ChevronLeft size={16} aria-hidden="true" />{p.stops[stop - 1].name}</button> : <span />}
+                      {stop < p.stops.length - 1 ? <button type="button" onClick={() => setStop(stop + 1)} className="inline-flex items-center gap-1 text-brand-500">Next: {p.stops[stop + 1].name}<ChevronRight size={16} aria-hidden="true" /></button> : <span />}
                     </div>}
                   </motion.div>
                 </AnimatePresence>
@@ -503,7 +503,7 @@ function PackageView({ p, others }) {
                 return (
                   <li key={o.id}>
                     <Link to={`/packages/${o.id}`} className="group block overflow-hidden rounded-2xl border border-slate-200 bg-white">
-                      <span className="block aspect-[16/10] overflow-hidden"><img {...oi} width={1080} height={675} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" /></span>
+                      <span className="block aspect-[16/10] overflow-hidden"><img {...oi} title={oi.alt} width={1080} height={675} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" /></span>
                       <span className="block p-4">
                         <span className="block text-[0.82rem] font-semibold text-slate-500">{o.nights} · {o.region}</span>
                         <span className="mt-1 block font-display text-[1.08rem] font-bold text-ink group-hover:text-brand-600">{o.name}</span>

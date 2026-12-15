@@ -437,7 +437,7 @@ export function Polaroid({ src, alt, caption, rotate = -3, className = '', imgCl
       {tape && (
         <span aria-hidden="true" className="absolute -top-3 left-1/2 h-6 w-24 -translate-x-1/2 rotate-[-4deg] bg-sand/85 shadow-sm" />
       )}
-      <img {...photo(src, { sizes, widths: [480, 768, 1080, 1440] })} alt={alt} loading="lazy" decoding="async" width={1080} height={890} className={`h-auto w-full object-cover ${imgClassName}`} />
+      <img {...photo(src, { sizes, widths: [480, 768, 1080, 1440] })} alt={alt} title={alt} loading="lazy" decoding="async" width={1080} height={890} className={`h-auto w-full object-cover ${imgClassName}`} />
       {caption && <figcaption className="note mt-2 px-1 text-center text-[1.15rem] text-navy-900/80">{caption}</figcaption>}
     </figure>
   )
@@ -497,7 +497,7 @@ export function Preloader() {
       </div>
       <div data-pl-inner className="relative grid h-full place-items-center px-6">
         <div className="flex w-full max-w-sm flex-col items-center">
-          <img data-pl-logo src="/logo-white.png" alt="" width={1200} height={440} className="h-20 w-auto sm:h-24" />
+          <img data-pl-logo src="/logo-white.png" alt="Pro Tours & Travel Solutions" title="Pro Tours & Travel Solutions" width={1200} height={440} className="h-20 w-auto sm:h-24" />
           <div className="relative mt-8 h-px w-full">
             <span data-pl-line className="absolute inset-0 origin-left bg-gradient-to-r from-brand-400 via-gold-500 to-gold-400" />
             <svg data-pl-plane viewBox="0 0 24 24" className="absolute top-1/2 h-5 w-5 -translate-y-1/2 rotate-45 fill-gold-400">

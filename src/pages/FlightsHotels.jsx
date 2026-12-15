@@ -374,7 +374,7 @@ export default function FlightsHotels() {
               <Parallax speed={0.12} className="absolute inset-0">
                 <img
                   {...FLIGHT_IMG}
-                  alt="Aircraft wing above sunlit clouds"
+                  alt="Aircraft wing above sunlit clouds" title="Aircraft wing above sunlit clouds"
                   width={1080}
                   height={864}
                   loading="lazy"
@@ -386,7 +386,7 @@ export default function FlightsHotels() {
             <div className="absolute -right-3 -bottom-10 hidden w-44 sm:block">
               <Parallax speed={-0.25}>
                 <div>
-                  <Polaroid src={flights.img2} alt="" caption="window seat, please" rotate={4} imgClassName="aspect-square" />
+                  <Polaroid src={flights.img2} alt="Aeroplane landing on a runway with mountains behind, a flight booked through Pro Tours" caption="window seat, please" rotate={4} imgClassName="aspect-square" />
                 </div>
               </Parallax>
             </div>
@@ -475,7 +475,7 @@ export default function FlightsHotels() {
               <Parallax speed={0.12} className="absolute inset-0">
                 <img
                   {...HOTEL_IMG}
-                  alt="Resort pool and sun loungers beside a timber lodge"
+                  alt="Resort pool and sun loungers beside a timber lodge" title="Resort pool and sun loungers beside a timber lodge"
                   width={1080}
                   height={918}
                   loading="lazy"
@@ -496,7 +496,7 @@ export default function FlightsHotels() {
         <Parallax speed={0.2} className="absolute inset-0 -z-20 overflow-hidden">
           <img
             {...WHY_BG}
-            alt="" aria-hidden="true" width={1920} height={1280} loading="lazy" decoding="async"
+            alt="Traveller with a suitcase waiting at an airport gate as a plane takes off" title="Traveller with a suitcase waiting at an airport gate as a plane takes off" width={1920} height={1280} loading="lazy" decoding="async"
             className="absolute inset-x-0 -top-[12%] h-[124%] w-full object-cover opacity-30"
           />
         </Parallax>

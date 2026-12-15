@@ -197,7 +197,7 @@ function PackageCard({ p, tier, index }) {
     >
       <Link to={to} className="relative block aspect-[16/10] overflow-hidden" aria-label={`${p.name}: view package`}>
         <img
-          {...img}
+          {...img} title={img.alt}
           width={1080}
           height={675}
           loading="lazy"

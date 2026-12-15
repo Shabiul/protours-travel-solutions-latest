@@ -173,7 +173,7 @@ function Hero() {
           key={s.img}
           ref={(el) => { slidesRef.current[k] = el }}
           {...HERO_SRC[k]}
-          alt={altFor(s.img, s.alt)}
+          alt={altFor(s.img, s.alt)} title={altFor(s.img, s.alt)}
           width={1920}
           height={1280}
           fetchPriority={k === 0 ? 'high' : 'low'}
@@ -384,7 +384,7 @@ function ServicesSection() {
                   <img
                     key={s.id}
                     {...SERVICE_FRAME[k]}
-                    alt=""
+                    alt={`${s.title} from Pro Tours & Travel Solutions, Bengaluru`} title={`${s.title} from Pro Tours & Travel Solutions, Bengaluru`}
                     width={1080}
                     height={864}
                     loading="lazy"
@@ -422,7 +422,7 @@ function ServicesSection() {
                     </span>
                     <div data-body className="min-w-0">
                       <div className="flex items-center gap-4">
-                        <img {...SERVICE_THUMB[k]} alt="" aria-hidden="true" width={48} height={48} loading="lazy" decoding="async" className="h-12 w-12 shrink-0 rounded-lg object-cover lg:hidden" />
+                        <img {...SERVICE_THUMB[k]} alt={`${s.title} from Pro Tours, Bengaluru`} title={`${s.title} from Pro Tours, Bengaluru`} width={48} height={48} loading="lazy" decoding="async" className="h-12 w-12 shrink-0 rounded-lg object-cover lg:hidden" />
                         <div className="min-w-0">
                           <h3 className={`transition-colors group-hover:text-brand-500 ${lead ? 'text-[clamp(1.45rem,2.4vw,1.9rem)]' : 'text-[1.28rem]'}`}>
                             {s.title}
@@ -515,7 +515,7 @@ function DestinationsSection() {
                 <ImageReveal from={k % 2 ? 'top' : 'bottom'} delay={(k % 4) * 0.08} className={SHAPE[k % 4]}>
                   <img
                     {...DEST_SRC[k]}
-                    alt={altFor(d.img, d.name)}
+                    alt={altFor(d.img, d.name)} title={altFor(d.img, d.name)}
                     width={768}
                     height={k % 4 === 0 || k % 4 === 3 ? 960 : 768}
                     loading="lazy"
@@ -573,7 +573,7 @@ function BoardingPass({ p, wide = false, index = 0, stamp }) {
               sizes: wide ? '(min-width: 768px) 55vw, 100vw' : '(min-width: 768px) 46vw, 100vw',
               widths: [480, 768, 1080, 1440],
             })}
-            alt={altFor(p.img, p.name)}
+            alt={altFor(p.img, p.name)} title={altFor(p.img, p.name)}
             width={1080}
             height={675}
             loading="lazy"
@@ -897,7 +897,7 @@ function CtaSection() {
           <Parallax speed={0.2} className="absolute inset-0 -z-20">
             <img
               {...CTA_BG}
-              alt="" aria-hidden="true" width={1920} height={1280} loading="lazy" decoding="async"
+              alt="Sunset over a quiet tropical beach: plan your holiday with Pro Tours" title="Sunset over a quiet tropical beach: plan your holiday with Pro Tours" width={1920} height={1280} loading="lazy" decoding="async"
               className="absolute -top-[15%] left-0 h-[130%] w-full object-cover opacity-45"
             />
           </Parallax>
