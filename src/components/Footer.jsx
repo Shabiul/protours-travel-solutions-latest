@@ -87,6 +87,13 @@ export default function Footer() {
                 <li key={s.id}><Link to={serviceHref(s.id)} className={LINK}>{s.title}</Link></li>
               ))}
             </ul>
+            <h2 className={`${HEAD} mt-8`}>Flights from Bengaluru</h2>
+            <ul className="space-y-2.5 text-[1rem]">
+              <li><Link to="/flights" className={LINK}>All routes</Link></li>
+              {[['bengaluru-to-dubai', 'Dubai'], ['bengaluru-to-delhi', 'Delhi'], ['bengaluru-to-mumbai', 'Mumbai'], ['bengaluru-to-jeddah', 'Jeddah']].map(([slug, city]) => (
+                <li key={slug}><Link to={`/flights/${slug}`} className={LINK}>Bengaluru to {city}</Link></li>
+              ))}
+            </ul>
           </div>
 
           {/* Contact */}

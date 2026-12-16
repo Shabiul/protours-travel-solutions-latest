@@ -11,7 +11,7 @@
 
    The browser still boots the normal client app on top (main.jsx).
    ============================================================ */
-import { readFile, writeFile, rm } from 'node:fs/promises'
+import { readFile, writeFile, rm, mkdir } from 'node:fs/promises'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import path from 'node:path'
 
@@ -97,6 +97,7 @@ const done = []
 for (const p of Object.keys(ROUTES)) {
   const body = await render(p)
   if (body.length < 2000) throw new Error(`Pre-render of ${p} produced suspiciously little HTML (${body.length} bytes).`)
+  await mkdir(path.dirname(path.join(dist, outFile(p))), { recursive: true })
   await writeFile(path.join(dist, outFile(p)), page(p, body), 'utf8')
   done.push(`${p} (${Math.round(body.length / 1024)} KB)`)
 }

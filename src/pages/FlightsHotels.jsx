@@ -7,6 +7,7 @@ import { BIZ, SERVICES, waLink } from '../data/site.js'
 import { Reveal, SectionHeading, PageHero, Parallax, SplitHeading } from '../components/ui.jsx'
 import { ImageReveal, FlightPath, Polaroid, Stamp } from '../components/fx.jsx'
 import EnquiryForm from '../components/EnquiryForm.jsx'
+import RouteLinks from '../components/RouteLinks.jsx'
 import { useHashScroll } from '../components/SmoothScroll.jsx'
 import { gsap, useGSAP, reduceMotion, enterTrigger, EASE as GSAP_EASE } from '../lib/gsap.js'
 import { photo } from '../lib/img.js'
@@ -551,6 +552,10 @@ export default function FlightsHotels() {
             </div>
           </Reveal>
         </div>
+      </section>
+
+      <section className="border-t border-slate-200 py-14">
+        <div className="wrap"><RouteLinks /></div>
       </section>
     </MotionConfig>
   )

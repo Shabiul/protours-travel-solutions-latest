@@ -4,7 +4,8 @@ import { AlertTriangle, BadgeCheck, Headset, Loader2, Plane, ShieldCheck } from 
 
 import { BIZ, waLink } from '../data/site.js'
 import SearchWidget from './flights/Search.jsx'
-import { Stepper, api, cityOf, dateLabel } from './flights/shared.jsx'
+import { AIRPORT_LIST, Stepper, api, cityOf, dateLabel, todayIso } from './flights/shared.jsx'
+import RouteLinks from '../components/RouteLinks.jsx'
 import { makeBilling, saveBilling } from './flights/ticket.js'
 
 const Results = lazy(() => import('./flights/Results.jsx'))
@@ -117,6 +118,15 @@ export default function BookFlights() {
   // an error banner sits at the top of the page: bring it into view, or a failed "Pay now" at the bottom looks like nothing happened
   useEffect(() => { if (error) window.scrollTo({ top: 0, behavior: 'smooth' }) }, [error])
   const [form, setForm] = useState(null)
+  // /book-flights?from=BLR&to=DXB (the route pages link here) opens the search with that route already chosen
+  const [prefill] = useState(() => {
+    if (typeof window === 'undefined') return null
+    const q = new URLSearchParams(window.location.search)
+    const from = (q.get('from') || '').toUpperCase(), to = (q.get('to') || '').toUpperCase()
+    const known = (c) => AIRPORT_LIST.some((a) => a.code === c)
+    if (!known(from) || !known(to) || from === to) return null
+    return { journeyType: 'oneway', segments: [{ from, to, date: todayIso() }], returnDate: '', adults: 1, children: 0, infants: 0, cabin: 'economy' }
+  })
   const [pending, setPending] = useState(null) // the search being run, for the loading screen
   const [found, setFound] = useState(null)
   const [searchedAt, setSearchedAt] = useState(0)
@@ -231,7 +241,7 @@ export default function BookFlights() {
 
               {view === 'search' && (
                 <div className={error ? '' : '-mt-14 md:-mt-16'}>
-                  <SearchWidget initial={form} busy={busy === 'search'} onSearch={search} />
+                  <SearchWidget initial={form || prefill} busy={busy === 'search'} onSearch={search} />
                   <ul className="mt-8 grid gap-4 text-[0.95rem] text-slate-700 md:grid-cols-3">
                     {[[BadgeCheck, 'Live airline fares', 'The price you see is the price you pay: all taxes included, no hidden convenience fee.'],
                       [ShieldCheck, 'Rules before you pay', 'Baggage, cancellation and date-change rules are shown on the review page.'],
@@ -239,6 +249,7 @@ export default function BookFlights() {
                       <li key={t} className="flex gap-3 rounded-2xl bg-white p-4 shadow-sm"><Icon className="mt-0.5 shrink-0 text-brand-500" size={22} /><span><strong className="block text-ink">{t}</strong>{d}</span></li>
                     ))}
                   </ul>
+                  <RouteLinks className="mt-12" />
                 </div>
               )}
 
