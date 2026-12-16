@@ -100,6 +100,11 @@ export const imageFor = (path) => IMAGES[path] || OG_IMAGE
 
 const AGENCY_ID = `${SITE}/#agency`
 
+/* The business's Google Business Profile (found through its knowledge-graph id). Listed as an official profile of the business so Google ties the website to it.
+   The profile spells the name "Protours & Travel solutions", so that spelling is published as an alternate name. */
+const GOOGLE_PROFILE = 'https://www.google.com/search?kgmid=/g/1tdn2jm2&q=Protours+%26+Travel+solutions'
+const ALTERNATE_NAMES = ['Protours & Travel solutions', 'Protours and Travel Solutions', 'Pro Tours']
+
 const SERVICES = [
   ['Flight booking', 'Domestic and international air tickets with fare rules explained'],
   ['Hotel booking', 'Hotels in India and abroad with confirmed vouchers'],
@@ -117,6 +122,7 @@ const agency = {
   url: `${SITE}/`,
   logo: `${SITE}/logo.png`,
   image: OG_IMAGE,
+  alternateName: ALTERNATE_NAMES,
   description: ROUTES['/'][1],
   telephone: '+91-99005-17604',
   email: BIZ.email2,
@@ -153,7 +159,7 @@ const agency = {
     name: 'Travel services',
     itemListElement: SERVICES.map(([name, description]) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name, description } })),
   },
-  sameAs: [BIZ.instagram],
+  sameAs: [BIZ.instagram, GOOGLE_PROFILE],
 }
 
 const website = {
