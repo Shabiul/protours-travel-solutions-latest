@@ -195,7 +195,7 @@ function GuideView({ id, g }) {
           <section aria-label={`${guideLabel(g)} at a glance`}>
             <div className="rounded-2xl border-l-4 border-brand-500 bg-white p-5">
               <p className="font-display text-[0.78rem] font-bold tracking-wide text-brand-500 uppercase">Quick answer</p>
-              <p className="mt-1 text-[1.05rem] text-ink text-pretty">The best time to visit {g.place} from Bengaluru is <strong>{g.best.toLowerCase()}</strong>. {pkg ? `Plan ${pkg.nights}` : 'Plan ten to fourteen nights'}{main ? `; the flight takes about ${timeText(flightMinutes(main))}` : ''}. {g.domestic ? 'You need only a photo ID, no visa.' : 'Indian passport holders need a visa or entry approval, which we handle.'}{from ? ` Packages start from ${inr(from)} ${pkg.priceNote || 'per guest'}.` : ''}</p>
+              <p className="mt-1 text-[1.05rem] text-ink text-pretty">The best time to visit {g.place} from Bengaluru is <strong>{g.best}</strong>. {pkg ? `Plan ${pkg.nights}` : 'Plan ten to fourteen nights'}{main ? `; the flight takes about ${timeText(flightMinutes(main))}` : ''}. {g.domestic ? 'You need only a photo ID, no visa.' : 'Indian passport holders need a visa or entry approval, which we handle.'}{from ? ` Packages start from ${inr(from)} ${pkg.priceNote || 'per guest'}.` : ''}</p>
             </div>
             <p className="mt-5 text-[1.08rem] leading-relaxed text-slate-700 text-pretty">{g.intro}</p>
             <dl className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3">
