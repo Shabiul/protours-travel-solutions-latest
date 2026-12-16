@@ -87,6 +87,10 @@ export default function Footer() {
                 <li key={s.id}><Link to={serviceHref(s.id)} className={LINK}>{s.title}</Link></li>
               ))}
             </ul>
+            <h2 className={`${HEAD} mt-8`}>Travel guides</h2>
+            <ul className="space-y-2.5 text-[1rem]">
+              <li><Link to="/destinations" className={LINK}>Destination guides</Link></li>
+            </ul>
             <h2 className={`${HEAD} mt-8`}>Flights from Bengaluru</h2>
             <ul className="space-y-2.5 text-[1rem]">
               <li><Link to="/flights" className={LINK}>All routes</Link></li>

@@ -5,6 +5,7 @@ import { BIZ, waLink } from '../data/site.js'
 import { ORIGIN, ROUTES_FROM_BLR, andList, countryLabel, distanceKm, flightMinutes, routeBySlug, routeFaqs, routePath, timeDifference, timeText, visaFor } from '../data/routes.js'
 import { usePackages, useVisas } from '../lib/content.js'
 import RouteLinks from '../components/RouteLinks.jsx'
+import { GUIDES, guidePath } from '../data/guides.js'
 import { cardImg } from './Packages.jsx'
 
 /* One flight route from Bengaluru (/flights/bengaluru-to-<city>): the facts a traveller wants before booking, the visa or ID they need,
@@ -149,6 +150,7 @@ function RouteView({ r }) {
                   <span className="mt-3 inline-block font-bold text-brand-500 group-hover:underline">{r.pkg === 'umrah-pkg' ? 'See Umrah packages' : 'See the itinerary and tiers'} →</span>
                 </span>
               </Link>
+              {GUIDES[r.pkg] && <p className="mt-3"><Link to={guidePath(r.pkg)} className="font-bold text-brand-500 hover:underline">Read the {r.city} travel guide →</Link></p>}
             </section>
           )}
 

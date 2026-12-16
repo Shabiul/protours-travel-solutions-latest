@@ -107,7 +107,7 @@ await writeFile(path.join(dist, '404.html'), page('/404', await render('/__not-f
 
 // Sitemap generated from the same route list, so it can never miss a page. Package pages list their photos (image sitemap).
 const today = new Date().toISOString().slice(0, 10)
-const priority = (p) => (p === '/' ? '1.0' : ['/terms', '/privacy', '/refund-policy', '/disclaimer'].includes(p) ? '0.3' : p.startsWith('/packages/') ? '0.7' : '0.8')
+const priority = (p) => (p === '/' ? '1.0' : ['/terms', '/privacy', '/refund-policy', '/disclaimer'].includes(p) ? '0.3' : p.startsWith('/packages/') || p.startsWith('/destinations/') ? '0.7' : '0.8')
 const imagesFor = (p) => {
   const pkg = PACKAGE_LIST.find((x) => `/packages/${x.id}` === p)
   if (!pkg) return ''

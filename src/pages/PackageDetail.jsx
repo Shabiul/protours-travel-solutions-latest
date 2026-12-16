@@ -12,6 +12,7 @@ import {
 import { BIZ, TIERS, waLink } from '../data/site.js'
 import { usePackages } from '../lib/content.js'
 import { routeForPackage, routePath } from '../data/routes.js'
+import { GUIDES, guideLabel, guidePath } from '../data/guides.js'
 import { photo } from '../lib/img.js'
 import { canonicalFor, jsonLdForPackage, metaForPackage, ogImage } from '../seo.js'
 import { iconFor as pickIcon } from '../lib/icons.js'
@@ -486,7 +487,8 @@ function PackageView({ p, others }) {
             </div>
           )}
           <div className="mt-5"><QuoteForm p={p} tier={tier} adults={adults} children={children} month={month} estimate={estimate} /></div>
-          {routeForPackage(p.id) && <p className="mt-4 text-[0.9rem]"><Link to={routePath(routeForPackage(p.id))} className="font-bold text-brand-500 hover:underline">Flights from Bengaluru to {routeForPackage(p.id).city} →</Link></p>}
+          {GUIDES[p.id] && <p className="mt-4 text-[0.9rem]"><Link to={guidePath(p.id)} className="font-bold text-brand-500 hover:underline">{guideLabel(GUIDES[p.id])} travel guide: best time, tips, FAQs →</Link></p>}
+          {routeForPackage(p.id) && <p className="mt-2 text-[0.9rem]"><Link to={routePath(routeForPackage(p.id))} className="font-bold text-brand-500 hover:underline">Flights from Bengaluru to {routeForPackage(p.id).city} →</Link></p>}
           <div className="mt-3 grid grid-cols-2 gap-2">
             <a href={waLink(msg)} target="_blank" rel="noopener noreferrer" className="btn btn-wa !px-3 justify-center"><MessageCircle size={16} aria-hidden="true" /> WhatsApp</a>
             <a href={`tel:${BIZ.phone}`} className="btn btn-ghost !px-3 justify-center"><Phone size={16} aria-hidden="true" /> Call</a>

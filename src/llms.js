@@ -9,6 +9,7 @@ import { BIZ, FAQS, TIERS } from './data/site.js'
 import { UMRAH_FAQS } from './data/umrah.js'
 import { VISAS, VISA_TYPES } from './data/visas.js'
 import { PACKAGE_LIST, SITE, fromPrice } from './seo.js'
+import { GUIDES, GUIDE_IDS, guidePath } from './data/guides.js'
 import { ORIGIN, ROUTES_FROM_BLR, ROUTE_GROUPS, distanceKm, flightMinutes, routePath, timeText } from './data/routes.js'
 
 const inr = (n) => '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN')
@@ -50,6 +51,7 @@ ${CONTACT}
 - [Tour packages](${u('/packages')}): every package with inclusions and exclusions
 - [Flights & hotels](${u('/flights-hotels')}): send your route and dates; we reply with fare options
 - [Flights from Bengaluru](${u('/flights')}): route pages with flight time, visa and document checks
+- [Destination guides](${u('/destinations')}): best time, how to get there, visa or ID, sample itinerary and FAQs for each holiday
 - [Book flights](${u('/book-flights')}): search domestic and international flights and get an e-ticket
 - [Hajj & Umrah](${u('/umrah')}): Umrah visa, flights and hotels near the Haram, from Bengaluru
 - [Visa & passport](${u('/visa')}): visa rules for Indian passport holders by country; passport fresh, renewal and tatkal assistance
@@ -58,6 +60,9 @@ ${CONTACT}
 
 ## Tour packages
 ${PACKAGE_LIST.map((p) => `- [${p.name}](${u(`/packages/${p.id}`)}): ${p.nights}, ${p.region}, ${priceLine(p)}`).join('\n')}
+
+## Destination guides
+${GUIDE_IDS.map((id) => `- [${GUIDES[id].h1}](${u(guidePath(id))}): best time ${GUIDES[id].best}`).join('\n')}
 
 ## Flight routes from Bengaluru
 ${ROUTE_GROUPS.map((g) => `${g}: ${ROUTES_FROM_BLR.filter((r) => r.group === g).map((r) => `[${r.city}](${u(routePath(r))})`).join(', ')}`).join('\n')}

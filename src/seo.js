@@ -15,6 +15,7 @@
 import { BIZ, FAQS, PACKAGES, TIERS } from './data/site.js'
 import { UMRAH_FAQS } from './data/umrah.js'
 import { VISAS } from './data/visas.js'
+import { GUIDES, GUIDE_IDS, guideLabel, guidePath } from './data/guides.js'
 import { ORIGIN, ROUTES_FROM_BLR, distanceKm, flightMinutes, routeBySlug, routeFaqs, routePath, timeText } from './data/routes.js'
 
 /** FAQs that are visible on a page get matching FAQPage structured data. */
@@ -84,7 +85,22 @@ for (const r of ROUTES_FROM_BLR) {
   ]
 }
 
+/* ---------- Destination guides: /destinations and /destinations/<package id> ---------- */
+
+ROUTES['/destinations'] = ['Destination Guides from Bengaluru | Pro Tours', 'Best time to go, how to get there, visa or ID, sample itinerary and FAQs for Dubai, Maldives, Bali, Kashmir, Kerala, Goa, Europe and more, from Bengaluru.', 'Destination guides']
+for (const id of GUIDE_IDS) {
+  const g = GUIDES[id]
+  ROUTES[guidePath(id)] = [
+    clip(`${guideLabel(g)} Travel Guide: Best Time & Tips | Pro Tours`, 70),
+    clip(`${guideLabel(g)} travel guide for travellers from Bengaluru. Best time: ${g.best}. How to get there, ${g.domestic ? 'ID to carry' : 'visa'}, what to plan, tips and FAQs.`, 160),
+    guideLabel(g),
+  ]
+}
+
 const IMAGES = {}
+for (const p of PACKAGE_LIST) {
+  if (GUIDES[p.id]) IMAGES[guidePath(p.id)] = ogImage(p.img)
+}
 for (const p of PACKAGE_LIST) {
   ROUTES[`/packages/${p.id}`] = metaForPackage(p)
   IMAGES[`/packages/${p.id}`] = ogImage(p.img)
@@ -219,7 +235,7 @@ function tripFor(p) {
   }
 }
 
-const PAGE_TYPE = { '/about': 'AboutPage', '/contact': 'ContactPage', '/packages': 'CollectionPage', '/services': 'CollectionPage', '/flights': 'CollectionPage' }
+const PAGE_TYPE = { '/about': 'AboutPage', '/contact': 'ContactPage', '/packages': 'CollectionPage', '/services': 'CollectionPage', '/flights': 'CollectionPage', '/destinations': 'CollectionPage' }
 
 /** Every page gets the agency + site graph; inner pages add a breadcrumb;
     pages that show FAQs on screen add a matching FAQPage; package pages add the trip.
@@ -227,6 +243,8 @@ const PAGE_TYPE = { '/about': 'AboutPage', '/contact': 'ContactPage', '/packages
 export function jsonLdFor(path, { faqs, pkg } = {}) {
   const match = /^\/packages\/([^/]+)$/.exec(path)
   const p = pkg || (match && PACKAGE_LIST.find((x) => x.id === match[1]))
+  const gm = /^\/destinations\/([^/]+)$/.exec(path)
+  const gd = gm && GUIDES[gm[1]]
   const rm = /^\/flights\/([^/]+)$/.exec(path)
   const rt = rm && routeBySlug(rm[1])
   const [title, desc, label] = p ? metaForPackage(p) : metaFor(path)
@@ -245,6 +263,7 @@ export function jsonLdFor(path, { faqs, pkg } = {}) {
     const crumbs = [{ name: 'Home', item: `${SITE}/` }]
     if (p) crumbs.push({ name: ROUTES['/packages'][2], item: canonicalFor('/packages') })
     if (rt) crumbs.push({ name: ROUTES['/flights'][2], item: canonicalFor('/flights') })
+    if (gd) crumbs.push({ name: ROUTES['/destinations'][2], item: canonicalFor('/destinations') })
     crumbs.push({ name: label, item: canonicalFor(path) })
     graph.push({
       '@type': 'BreadcrumbList',
@@ -268,6 +287,30 @@ export function jsonLdFor(path, { faqs, pkg } = {}) {
       areaServed: { '@type': 'City', name: 'Bengaluru' },
     })
     graph.push(faqPage(routeFaqs(rt, { visas: VISA_LIST, packageName: pkgName })))
+  }
+  if (gd) {
+    const gp = PACKAGE_LIST.find((x) => x.id === gm[1])
+    graph.push({
+      '@type': 'Article',
+      '@id': `${canonicalFor(path)}#article`,
+      headline: gd.h1,
+      description: desc,
+      mainEntityOfPage: { '@id': `${canonicalFor(path)}#webpage` },
+      author: { '@id': AGENCY_ID },
+      publisher: { '@id': AGENCY_ID },
+      inLanguage: 'en-IN',
+      ...(gp ? { image: ogImage(gp.img) } : {}),
+      about: { '@type': 'TouristDestination', name: guideLabel(gd), ...(gp?.region ? { description: `${guideLabel(gd)}, ${gp.region}` } : {}) },
+    })
+    graph.push(faqPage(gd.faqs.map(([q, a]) => ({ q, a }))))
+  }
+  if (path === '/destinations') {
+    graph.push({
+      '@type': 'ItemList',
+      '@id': `${canonicalFor(path)}#list`,
+      name: 'Destination guides from Bengaluru',
+      itemListElement: GUIDE_IDS.map((id, i) => ({ '@type': 'ListItem', position: i + 1, url: canonicalFor(guidePath(id)), name: GUIDES[id].h1 })),
+    })
   }
   if (path === '/flights') {
     graph.push({

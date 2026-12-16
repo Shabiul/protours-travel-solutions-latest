@@ -17,6 +17,8 @@ const Packages      = lazy(() => import('./pages/Packages.jsx'))
 const PackageDetail = lazy(() => import('./pages/PackageDetail.jsx'))
 const FlightRoutes = lazy(() => import('./pages/FlightRoutes.jsx'))
 const FlightRoute = lazy(() => import('./pages/FlightRoute.jsx'))
+const Guides = lazy(() => import('./pages/Guides.jsx'))
+const Guide = lazy(() => import('./pages/Guide.jsx'))
 const FlightsHotels = lazy(() => import('./pages/FlightsHotels.jsx'))
 const BookFlights   = lazy(() => import('./pages/BookFlights.jsx'))
 const Crm           = lazy(() => import('./pages/Crm.jsx'))
@@ -115,6 +117,8 @@ export default function App() {
             <Route path="/packages/:id"   element={<Page><PackageDetail /></Page>} />
             <Route path="/flights"        element={<Page><FlightRoutes /></Page>} />
             <Route path="/flights/:slug"  element={<Page><FlightRoute /></Page>} />
+            <Route path="/destinations"   element={<Page><Guides /></Page>} />
+            <Route path="/destinations/:id" element={<Page><Guide /></Page>} />
             <Route path="/flights-hotels" element={<Page><FlightsHotels /></Page>} />
             {/* Back office: not in ROUTES, so never pre-rendered, listed or indexed. */}
             <Route path="/crm"            element={<Page><Crm /></Page>} />
