@@ -273,7 +273,10 @@ export const GUIDES = {
 /* Date the guide text was last checked; shown on the page and published as dateModified. Update it when you review the text. */
 export const GUIDE_UPDATED = '2026-12-16'
 export const GUIDE_IDS = Object.keys(GUIDES)
-export const guidePath = (id) => `/destinations/${id}`
+/* URL slug per guide; defaults to the package id. The Umrah package id is internal, so its guide lives at /destinations/umrah. */
+const GUIDE_SLUGS = { 'umrah-pkg': 'umrah' }
+export const guidePath = (id) => `/destinations/${GUIDE_SLUGS[id] || id}`
+export const guideIdFor = (slug) => GUIDE_IDS.find((id) => (GUIDE_SLUGS[id] || id) === slug)
 export const guideLabel = (g) => g.place.replace(/^the /, '')
 
 /* Month-by-month suitability, January to December: 2 = best time, 1 = fine, 0 = not ideal (weather, crowds or closures).

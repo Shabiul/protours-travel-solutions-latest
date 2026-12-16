@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { CalendarDays, Check, Clock, FileCheck2, IndianRupee, MapPin, MessageCircle, Moon, Phone, Plane, RotateCcw, ShieldCheck, Sun, Users } from 'lucide-react'
 
 import { BIZ, waLink } from '../data/site.js'
-import { GUIDES, GUIDE_UPDATED, MONTH_NAMES, PACK_EXTRAS, RATING_TEXT, guideLabel, guidePath, monthRating } from '../data/guides.js'
+import { GUIDES, GUIDE_UPDATED, guideIdFor, MONTH_NAMES, PACK_EXTRAS, RATING_TEXT, guideLabel, guidePath, monthRating } from '../data/guides.js'
 import { flightMinutes, routeBySlug, routePath, timeDifference, timeText, visaFor } from '../data/routes.js'
 import { usePackages, useVisas } from '../lib/content.js'
 import { fromPrice } from '../seo.js'
@@ -129,7 +129,8 @@ function SectionNav({ items }) {
 }
 
 export default function Guide() {
-  const { id } = useParams()
+  const { id: slug } = useParams()
+  const id = guideIdFor(slug)
   const g = GUIDES[id]
   if (!g) {
     return (

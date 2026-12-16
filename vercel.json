@@ -15,6 +15,11 @@
       "permanent": true
     },
     {
+      "source": "/destinations/umrah-pkg",
+      "destination": "/destinations/umrah",
+      "permanent": true
+    },
+    {
       "source": "/index",
       "destination": "/",
       "permanent": true

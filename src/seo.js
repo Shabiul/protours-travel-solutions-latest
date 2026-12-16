@@ -15,7 +15,7 @@
 import { BIZ, FAQS, PACKAGES, TIERS } from './data/site.js'
 import { UMRAH_FAQS } from './data/umrah.js'
 import { VISAS } from './data/visas.js'
-import { GUIDES, GUIDE_IDS, GUIDE_UPDATED, guideLabel, guidePath } from './data/guides.js'
+import { GUIDES, GUIDE_IDS, GUIDE_UPDATED, guideIdFor, guideLabel, guidePath } from './data/guides.js'
 import { ORIGIN, ROUTES_FROM_BLR, distanceKm, flightMinutes, routeBySlug, routeFaqs, routePath, timeText } from './data/routes.js'
 
 /** FAQs that are visible on a page get matching FAQPage structured data. */
@@ -91,7 +91,7 @@ ROUTES['/destinations'] = ['Destination Guides from Bengaluru | Pro Tours', 'Bes
 for (const id of GUIDE_IDS) {
   const g = GUIDES[id]
   ROUTES[guidePath(id)] = [
-    clip(`${guideLabel(g)} Travel Guide: Best Time & Tips | Pro Tours`, 70),
+    clip(`${guideLabel(g)} Tour Package from Bengaluru: Best Time | Pro Tours`, 70),
     clip(`${guideLabel(g)} travel guide for travellers from Bengaluru. Best time: ${g.best}. How to get there, ${g.domestic ? 'ID to carry' : 'visa'}, what to plan, tips and FAQs.`, 160),
     guideLabel(g),
   ]
@@ -244,7 +244,8 @@ export function jsonLdFor(path, { faqs, pkg } = {}) {
   const match = /^\/packages\/([^/]+)$/.exec(path)
   const p = pkg || (match && PACKAGE_LIST.find((x) => x.id === match[1]))
   const gm = /^\/destinations\/([^/]+)$/.exec(path)
-  const gd = gm && GUIDES[gm[1]]
+  const gid = gm && guideIdFor(gm[1])
+  const gd = gid && GUIDES[gid]
   const rm = /^\/flights\/([^/]+)$/.exec(path)
   const rt = rm && routeBySlug(rm[1])
   const [title, desc, label] = p ? metaForPackage(p) : metaFor(path)
@@ -289,7 +290,7 @@ export function jsonLdFor(path, { faqs, pkg } = {}) {
     graph.push(faqPage(routeFaqs(rt, { visas: VISA_LIST, packageName: pkgName })))
   }
   if (gd) {
-    const gp = PACKAGE_LIST.find((x) => x.id === gm[1])
+    const gp = PACKAGE_LIST.find((x) => x.id === gid)
     graph.push({
       '@type': 'Article',
       '@id': `${canonicalFor(path)}#article`,
