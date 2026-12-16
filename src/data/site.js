@@ -5,7 +5,7 @@
 
 import { PACKAGE_EXTRAS } from './package-extras.js'
 export const BIZ = {
-  name: 'Pro Tours & Travel Solutions',
+  name: 'Pro Tours and Travel Solutions',
   shortName: 'Pro Tours',
   tagline: 'One stop travel solutions for all your travel needs',
   owner: 'Abdul Mannan Sajid',

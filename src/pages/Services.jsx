@@ -172,7 +172,7 @@ function ServiceBlock({ s, i }) {
           <Reveal delay={0.2}>
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
               <a
-                href={waLink(`Hello Pro Tours & Travel Solutions, I would like to ask about ${s.title}.`)}
+                href={waLink(`Hello Pro Tours and Travel Solutions, I would like to ask about ${s.title}.`)}
                 target="_blank" rel="noopener noreferrer"
                 className="btn btn-wa"
               >

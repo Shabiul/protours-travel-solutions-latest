@@ -39,7 +39,7 @@ function RouteView({ r }) {
   const faqs = routeFaqs(r, { visas, packageName: pkg?.name })
   const km = distanceKm(r), mins = flightMinutes(r)
   const search = `/book-flights?from=${ORIGIN.code}&to=${r.code}`
-  const msg = `Hello Pro Tours & Travel Solutions, please share fares for Bengaluru to ${r.city} (${ORIGIN.code} to ${r.code}).\nTravel dates: \nNumber of travellers: `
+  const msg = `Hello Pro Tours and Travel Solutions, please share fares for Bengaluru to ${r.city} (${ORIGIN.code} to ${r.code}).\nTravel dates: \nNumber of travellers: `
   const related = [...ROUTES_FROM_BLR.filter((x) => x.slug !== r.slug && x.group === r.group), ...ROUTES_FROM_BLR.filter((x) => x.slug !== r.slug && x.group !== r.group)].slice(0, 6)
 
   const facts = [

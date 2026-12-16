@@ -129,7 +129,7 @@ export default function Contact() {
           <div className="relative">
             <ImageReveal from="bottom" className="rounded-3xl border border-slate-200">
               <iframe
-                title="Map showing Pro Tours & Travel Solutions at A.M. Plaza, Hospital Road"
+                title="Map showing Pro Tours and Travel Solutions at A.M. Plaza, Hospital Road"
                 src="https://www.google.com/maps?q=A.M.%20Plaza%2C%20Hospital%20Road%2C%20Shivaji%20Nagar%2C%20Bengaluru%2C%20Karnataka%20560001&output=embed"
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"

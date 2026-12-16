@@ -30,19 +30,19 @@ export const PACKAGE_LIST = SOURCE.filter((p) => p && !p.hidden)
 /** Route → [title, description, breadcrumb label]. Keep titles ≲ 60 chars
     and descriptions ≲ 160 chars so search results don't truncate them. */
 export const ROUTES = {
-  '/': ['Pro Tours & Travel Solutions | Travel Agency in Bengaluru', 'Bengaluru travel agency since 2009, IATA-accredited: flights, hotels, tour packages, Hajj & Umrah, visa and passport help. Hospital Road, Shivaji Nagar.', 'Home'],
+  '/': ['Pro Tours and Travel Solutions | Travel Agency in Bengaluru', 'Bengaluru travel agency since 2009, IATA-accredited: flights, hotels, tour packages, Hajj & Umrah, visa and passport help. Hospital Road, Shivaji Nagar.', 'Home'],
   '/services': ['Travel Services in Bengaluru: Flights, Hotels, Visas | Pro Tours', 'Flight and hotel booking, tailor-made and group tours, visa and passport consultancy, and Umrah, handled by one desk in Shivaji Nagar, Bengaluru.', 'Services'],
   '/packages': ['Tour Packages from Bengaluru: Dubai, Bali, Maldives | Pro Tours', 'Economy, Deluxe and Premium holiday packages from Bengaluru with inclusions and exclusions listed. Dubai, Maldives, Bali, Europe, Kerala, Kashmir and more.', 'Tour packages'],
   '/flights-hotels': ['Flight & Hotel Booking in Bengaluru | Pro Tours', 'Domestic and international air tickets and hotel bookings from Bengaluru, with fare rules explained and confirmed vouchers before you travel.', 'Flights & hotels'],
   '/book-flights': ['Book Flights Online from Bengaluru | Pro Tours', 'Search domestic and international flights, see fare rules, add baggage and meals, and get your e-ticket from an IATA-accredited Bengaluru travel agent.', 'Book flights'],
   '/umrah': ['Umrah Packages from Bengaluru | Pro Tours Hajj & Umrah', 'Umrah visa, flights and hotels near the Haram from Bengaluru, with walking distances quoted in metres, group co-ordinators and Ziyarat tours.', 'Hajj & Umrah'],
   '/visa': ['Visa Assistance in Bengaluru for Indian Passports | Pro Tours', 'Search visa rules for Indian passport holders and get your file checked before it goes in. Passport fresh, renewal and tatkal help in Bengaluru.', 'Visa & passport'],
-  '/contact': ['Contact Pro Tours & Travel Solutions, Shivaji Nagar, Bengaluru', 'Visit us at A.M. Plaza, Hospital Road, Shivaji Nagar, Bengaluru 560001. Call +91 99005 17604, WhatsApp or walk in, Monday to Saturday 10 AM to 8 PM.', 'Contact'],
-  '/about': ['About Pro Tours & Travel Solutions | Bengaluru since 2009', 'A travel desk on Hospital Road, Bengaluru, booking flights, holidays, visas and Umrah since 2009. IATA-accredited travel agent.', 'About'],
-  '/terms': ['Terms & Conditions | Pro Tours & Travel Solutions', 'Terms and conditions for bookings made with Pro Tours & Travel Solutions, Bengaluru.', 'Terms & conditions'],
-  '/privacy': ['Privacy Policy | Pro Tours & Travel Solutions', 'How Pro Tours & Travel Solutions collects, uses and protects your personal data, and how to exercise your rights under India\'s DPDP Act.', 'Privacy policy'],
-  '/refund-policy': ['Cancellation & Refund Policy | Pro Tours & Travel Solutions', 'Cancellation charges and refund timelines for flights, hotels, tour packages, visas and Umrah booked with Pro Tours & Travel Solutions.', 'Cancellation & refunds'],
-  '/disclaimer': ['Disclaimer | Pro Tours & Travel Solutions', 'Important information about visas, Hajj & Umrah, supplier terms and the accuracy of information on this website.', 'Disclaimer'],
+  '/contact': ['Contact Pro Tours and Travel Solutions, Shivaji Nagar, Bengaluru', 'Visit us at A.M. Plaza, Hospital Road, Shivaji Nagar, Bengaluru 560001. Call +91 99005 17604, WhatsApp or walk in, Monday to Saturday 10 AM to 8 PM.', 'Contact'],
+  '/about': ['About Pro Tours and Travel Solutions | Bengaluru since 2009', 'A travel desk on Hospital Road, Bengaluru, booking flights, holidays, visas and Umrah since 2009. IATA-accredited travel agent.', 'About'],
+  '/terms': ['Terms & Conditions | Pro Tours and Travel Solutions', 'Terms and conditions for bookings made with Pro Tours and Travel Solutions, Bengaluru.', 'Terms & conditions'],
+  '/privacy': ['Privacy Policy | Pro Tours and Travel Solutions', 'How Pro Tours and Travel Solutions collects, uses and protects your personal data, and how to exercise your rights under India\'s DPDP Act.', 'Privacy policy'],
+  '/refund-policy': ['Cancellation & Refund Policy | Pro Tours and Travel Solutions', 'Cancellation charges and refund timelines for flights, hotels, tour packages, visas and Umrah booked with Pro Tours and Travel Solutions.', 'Cancellation & refunds'],
+  '/disclaimer': ['Disclaimer | Pro Tours and Travel Solutions', 'Important information about visas, Hajj & Umrah, supplier terms and the accuracy of information on this website.', 'Disclaimer'],
 }
 
 /* ---------- Packages: one page each, /packages/<id> ---------- */
@@ -74,7 +74,7 @@ export const ogImage = (url) => (/^https:\/\/images\.unsplash\.com\//.test(url |
 /* ---------- Flight routes: /flights and /flights/bengaluru-to-<city> ---------- */
 
 const VISA_LIST = (typeof globalThis !== 'undefined' && globalThis.__SSR_CONTENT__?.visas) || VISAS
-ROUTES['/flights'] = ['Flights from Bengaluru: Delhi, Dubai, Jeddah & More | Pro Tours', 'Flight routes from Bengaluru with flight time, visa and document checks: Delhi, Mumbai, Dubai, Jeddah, Singapore, London and more. Book online or at our Shivaji Nagar desk.', 'Flights from Bengaluru']
+ROUTES['/flights'] = ['Flights from Bengaluru: Delhi, Dubai, Jeddah & More | Pro Tours', 'Flights from Bengaluru to Delhi, Mumbai, Dubai, Jeddah, Singapore, London and more, with flight time and visa checks. Book online or at our Shivaji Nagar desk.', 'Flights from Bengaluru']
 for (const r of ROUTES_FROM_BLR) {
   const km = distanceKm(r).toLocaleString('en-IN')
   ROUTES[routePath(r)] = [
@@ -90,7 +90,7 @@ for (const p of PACKAGE_LIST) {
   IMAGES[`/packages/${p.id}`] = ogImage(p.img)
 }
 
-export const NOT_FOUND = ['Page not found | Pro Tours & Travel Solutions', 'This page does not exist. Find flights, holidays, visas and Umrah from our Bengaluru travel desk.']
+export const NOT_FOUND = ['Page not found | Pro Tours and Travel Solutions', 'This page does not exist. Find flights, holidays, visas and Umrah from our Bengaluru travel desk.']
 
 export const metaFor = (path) => ROUTES[path] || NOT_FOUND
 export const canonicalFor = (path) => `${SITE}${path === '/' ? '/' : path}`
@@ -103,7 +103,7 @@ const AGENCY_ID = `${SITE}/#agency`
 /* The business's Google Business Profile (found through its knowledge-graph id). Listed as an official profile of the business so Google ties the website to it.
    The profile spells the name "Protours & Travel solutions", so that spelling is published as an alternate name. */
 const GOOGLE_PROFILE = 'https://www.google.com/search?kgmid=/g/1tdn2jm2&q=Protours+%26+Travel+solutions'
-const ALTERNATE_NAMES = ['Protours & Travel solutions', 'Protours and Travel Solutions', 'Pro Tours']
+const ALTERNATE_NAMES = ['Pro Tours & Travel Solutions', 'Protours & Travel solutions', 'Pro Tours']
 
 const SERVICES = [
   ['Flight booking', 'Domestic and international air tickets with fare rules explained'],

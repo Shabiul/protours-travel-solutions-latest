@@ -451,7 +451,7 @@ export default function Account() {
     m.name = 'robots'; m.content = 'noindex, nofollow'
     document.head.appendChild(m)
     const prev = document.title
-    document.title = 'My account | Pro Tours & Travel Solutions'
+    document.title = 'My account | Pro Tours and Travel Solutions'
     return () => { m.remove(); document.title = prev }
   }, [])
 

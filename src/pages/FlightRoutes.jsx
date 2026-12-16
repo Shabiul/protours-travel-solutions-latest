@@ -19,7 +19,7 @@ export default function FlightRoutes() {
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Link to="/book-flights" className="btn btn-gold"><Search size={17} aria-hidden="true" /> Search any route</Link>
-            <a href={waLink('Hello Pro Tours & Travel Solutions, please share fares for a flight from Bengaluru.\nTo: \nTravel dates: ')} target="_blank" rel="noopener noreferrer" className="btn btn-wa"><MessageCircle size={17} aria-hidden="true" /> Ask on WhatsApp</a>
+            <a href={waLink('Hello Pro Tours and Travel Solutions, please share fares for a flight from Bengaluru.\nTo: \nTravel dates: ')} target="_blank" rel="noopener noreferrer" className="btn btn-wa"><MessageCircle size={17} aria-hidden="true" /> Ask on WhatsApp</a>
           </div>
         </div>
       </header>

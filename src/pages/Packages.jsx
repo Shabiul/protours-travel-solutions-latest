@@ -182,7 +182,7 @@ function PackageCard({ p, tier, index }) {
   const Mode = modeIcon(p)
   const bestFor = p.cats.map((c) => BEST_FOR[c]).filter(Boolean)
   const delay = (index % 3) * 0.08
-  const msg = `Hello Pro Tours & Travel Solutions, please share today's quote for ${p.name} — ${tier} tier (${p.nights}).\nTravel dates: \nNumber of travellers: `
+  const msg = `Hello Pro Tours and Travel Solutions, please share today's quote for ${p.name} — ${tier} tier (${p.nights}).\nTravel dates: \nNumber of travellers: `
   const img = cardImg(p)
   const visa = visaLink(p)
 
@@ -585,7 +585,7 @@ export default function Packages() {
             <Reveal delay={0.12} className="relative md:pb-2">
               <ArrowDoodle className="absolute -top-16 left-6 hidden h-16 w-24 text-clay md:block" />
               <a
-                href={waLink('Hello Pro Tours & Travel Solutions, I would like a tailor-made trip. Destination: \nDates: \nTravellers: ')}
+                href={waLink('Hello Pro Tours and Travel Solutions, I would like a tailor-made trip. Destination: \nDates: \nTravellers: ')}
                 target="_blank" rel="noopener noreferrer"
                 className="btn btn-wa"
               >

@@ -85,7 +85,7 @@ export default function EnquiryForm({ variant = 'light', layout = 'full', defaul
     })
     if (!lines.length) return
 
-    const msg = `*New Enquiry — Pro Tours & Travel Solutions*\n\n${lines.join('\n')}`
+    const msg = `*New Enquiry — Pro Tours and Travel Solutions*\n\n${lines.join('\n')}`
     window.open(waLink(msg), '_blank', 'noopener,noreferrer') // first, inside the click, so it is not blocked as a pop-up
     saveEnquiry(fields, trap)
     setSent(true)

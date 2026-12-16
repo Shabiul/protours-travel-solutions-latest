@@ -384,7 +384,7 @@ function ServicesSection() {
                   <img
                     key={s.id}
                     {...SERVICE_FRAME[k]}
-                    alt={`${s.title} from Pro Tours & Travel Solutions, Bengaluru`} title={`${s.title} from Pro Tours & Travel Solutions, Bengaluru`}
+                    alt={`${s.title} from Pro Tours and Travel Solutions, Bengaluru`} title={`${s.title} from Pro Tours and Travel Solutions, Bengaluru`}
                     width={1080}
                     height={864}
                     loading="lazy"

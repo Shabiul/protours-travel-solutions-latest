@@ -228,7 +228,7 @@ function PackageView({ p, others }) {
   const estimate = t.price ? t.price * (adults + children) : null
   const faqs = p.faqs?.length ? p.faqs : DEFAULT_FAQS
   const where = p.stops?.length ? p.stops.map((s) => s.name).join(' · ') : p.region
-  const msg = `Hello Pro Tours & Travel Solutions, please share today's quote for ${p.name} — ${tier} tier (${p.nights}). Travellers: ${adults} adult${adults > 1 ? 's' : ''}${children ? ` + ${children} child${children > 1 ? 'ren' : ''}` : ''}. Travel: ${month || 'dates flexible'}.`
+  const msg = `Hello Pro Tours and Travel Solutions, please share today's quote for ${p.name} — ${tier} tier (${p.nights}). Travellers: ${adults} adult${adults > 1 ? 's' : ''}${children ? ` + ${children} child${children > 1 ? 'ren' : ''}` : ''}. Travel: ${month || 'dates flexible'}.`
 
   const sections = [
     ['overview', 'Overview'],

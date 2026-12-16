@@ -58,7 +58,7 @@ function headFor(p, { notFound = false } = {}) {
   const ld = JSON.stringify(jsonLdFor(notFound ? '/404' : p)).replace(/</g, '\\u003c')
   const img = notFound ? OG_IMAGE : imageFor(p)
   const isPkg = img !== OG_IMAGE
-  const imgAlt = isPkg ? `${esc(title.split(' | ')[0])}, tour package from Bengaluru` : 'Pro Tours &amp; Travel Solutions, travel agency in Bengaluru'
+  const imgAlt = isPkg ? `${esc(title.split(' | ')[0])}, tour package from Bengaluru` : 'Pro Tours and Travel Solutions, travel agency in Bengaluru'
   return [
     `<title>${esc(title)}</title>`,
     `<meta name="description" content="${esc(desc)}" />`,
@@ -67,7 +67,7 @@ function headFor(p, { notFound = false } = {}) {
     notFound ? '' : `<link rel="alternate" hreflang="en-IN" href="${url}" />`,
     notFound ? '' : `<link rel="alternate" hreflang="x-default" href="${url}" />`,
     `<meta property="og:type" content="website" />`,
-    `<meta property="og:site_name" content="Pro Tours &amp; Travel Solutions" />`,
+    `<meta property="og:site_name" content="Pro Tours and Travel Solutions" />`,
     `<meta property="og:locale" content="en_IN" />`,
     `<meta property="og:url" content="${url}" />`,
     `<meta property="og:title" content="${esc(title)}" />`,

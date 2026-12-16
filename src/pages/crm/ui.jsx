@@ -70,7 +70,7 @@ export function caseMessages(c) {
   const what = c.title || SERVICE_NAME[c.service] || 'your booking'
   const missing = (c.checklist || []).filter((x) => !x.done).map((x) => `- ${x.item}`).join(NL)
   const due = Math.max(0, Number(c.amount_inr || 0) - Number(c.paid_inr || 0))
-  const sign = `${NL}${NL}Pro Tours & Travel Solutions, Bengaluru`
+  const sign = `${NL}${NL}Pro Tours and Travel Solutions, Bengaluru`
   return [
     ['Documents needed', `Hi ${name}, for ${what} we still need these from you:${NL}${missing || '(nothing, we have everything)'}${NL}Please send them on this WhatsApp number.${sign}`],
     ['Documents received', `Hi ${name}, we have received your documents for ${what}. We will start the process and keep you updated.${sign}`],

@@ -199,7 +199,7 @@ function VisaCard({ v, i }) {
         <p className="mt-4 flex-1 text-[0.95rem] leading-relaxed text-pretty">{v.note}</p>
 
         <a
-          href={waLink(`Hello Pro Tours & Travel Solutions, I need visa assistance for ${v.c}. Please share the checklist and current processing time. My travel dates are:`)}
+          href={waLink(`Hello Pro Tours and Travel Solutions, I need visa assistance for ${v.c}. Please share the checklist and current processing time. My travel dates are:`)}
           target="_blank" rel="noopener noreferrer"
           className="mt-5 inline-flex items-center gap-2 self-start font-display text-[0.95rem] font-bold text-brand-500"
         >
@@ -467,7 +467,7 @@ export default function Visa() {
               <p className="mt-2 text-[1.02rem]">
                 We handle destinations beyond this list too.{' '}
                 <a
-                  href={waLink(`Hello Pro Tours & Travel Solutions, I need visa assistance for ${q || 'a destination not on your list'}.`)}
+                  href={waLink(`Hello Pro Tours and Travel Solutions, I need visa assistance for ${q || 'a destination not on your list'}.`)}
                   target="_blank" rel="noopener noreferrer" className="font-bold text-brand-500 underline underline-offset-4"
                 >
                   Ask us on WhatsApp
@@ -554,7 +554,7 @@ export default function Visa() {
 
             <Reveal delay={0.22}>
               <a
-                href={waLink('Hello Pro Tours & Travel Solutions, I need help with a passport (fresh / renewal / tatkal / re-issue). My situation is:')}
+                href={waLink('Hello Pro Tours and Travel Solutions, I need help with a passport (fresh / renewal / tatkal / re-issue). My situation is:')}
                 target="_blank" rel="noopener noreferrer" className="btn btn-brand mt-8"
               >
                 Ask about your passport <span className="sr-only">on WhatsApp</span> <ArrowRight size={16} aria-hidden="true" />
@@ -584,7 +584,7 @@ export default function Visa() {
                 through it against this list.
               </p>
               <a
-                href={waLink('Hello Pro Tours & Travel Solutions, could you check my visa file before I apply? Destination and travel dates:')}
+                href={waLink('Hello Pro Tours and Travel Solutions, could you check my visa file before I apply? Destination and travel dates:')}
                 target="_blank" rel="noopener noreferrer" className="btn btn-gold mt-8"
               >
                 Get your file checked

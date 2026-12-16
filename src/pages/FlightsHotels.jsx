@@ -133,7 +133,7 @@ function RoutePass() {
   }, { dependencies: [toCode], scope: card })
 
   const msg = [
-    'Hello Pro Tours & Travel Solutions, please check flights for me.',
+    'Hello Pro Tours and Travel Solutions, please check flights for me.',
     `From: ${f.from || 'Bengaluru (BLR)'}`,
     `To: ${f.to || '(not decided yet)'}`,
     `Depart: ${fmtDate(f.depart) || 'flexible'}`,
@@ -406,7 +406,7 @@ export default function FlightsHotels() {
             <Points items={flights.points} />
             <Reveal delay={0.2}>
               <a
-                href={waLink('Hello Pro Tours & Travel Solutions, I would like to ask about a flight booking.')}
+                href={waLink('Hello Pro Tours and Travel Solutions, I would like to ask about a flight booking.')}
                 target="_blank" rel="noopener noreferrer" className="btn btn-wa mt-8"
               >
                 <MessageCircle size={17} aria-hidden="true" /> Ask about flights
@@ -458,7 +458,7 @@ export default function FlightsHotels() {
             <Points items={hotels.points} />
             <Reveal delay={0.2}>
               <a
-                href={waLink('Hello Pro Tours & Travel Solutions, I would like to ask about a hotel booking.')}
+                href={waLink('Hello Pro Tours and Travel Solutions, I would like to ask about a hotel booking.')}
                 target="_blank" rel="noopener noreferrer" className="btn btn-wa mt-8"
               >
                 <MessageCircle size={17} aria-hidden="true" /> Ask about hotels
