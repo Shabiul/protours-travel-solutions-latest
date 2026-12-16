@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { CalendarDays, Check, Clock, FileCheck2, IndianRupee, MapPin, MessageCircle, Moon, Phone, Plane, RotateCcw, ShieldCheck, Sun, Users } from 'lucide-react'
 
 import { BIZ, waLink } from '../data/site.js'
-import { GUIDES, MONTH_NAMES, PACK_EXTRAS, RATING_TEXT, guideLabel, guidePath, monthRating } from '../data/guides.js'
+import { GUIDES, GUIDE_UPDATED, MONTH_NAMES, PACK_EXTRAS, RATING_TEXT, guideLabel, guidePath, monthRating } from '../data/guides.js'
 import { flightMinutes, routeBySlug, routePath, timeDifference, timeText, visaFor } from '../data/routes.js'
 import { usePackages, useVisas } from '../lib/content.js'
 import { fromPrice } from '../seo.js'
@@ -181,6 +181,7 @@ function GuideView({ id, g }) {
           <p className="mt-3 max-w-2xl text-[1.08rem] text-white/80 text-pretty">
             When to go, how to get there, what it costs, what to carry and a sample itinerary, from a Bengaluru travel agent that has booked these trips since 2009.
           </p>
+          <p className="mt-3 text-[0.85rem] text-white/60">Written by the Pro Tours and Travel Solutions desk, Bengaluru · Updated <time dateTime={GUIDE_UPDATED}>{new Date(GUIDE_UPDATED).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}</time></p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Link to={pkgPath} className="btn btn-gold">See the {g.place} package</Link>
             <a href={waLink(msg)} target="_blank" rel="noopener noreferrer" className="btn btn-wa"><MessageCircle size={17} aria-hidden="true" /> Get a quote on WhatsApp</a>
@@ -192,7 +193,11 @@ function GuideView({ id, g }) {
       <div className="wrap grid gap-14 py-12 lg:grid-cols-[1fr_21rem] lg:items-start">
         <div className="grid min-w-0 gap-14">
           <section aria-label={`${guideLabel(g)} at a glance`}>
-            <p className="text-[1.08rem] leading-relaxed text-slate-700 text-pretty">{g.intro}</p>
+            <div className="rounded-2xl border-l-4 border-brand-500 bg-white p-5">
+              <p className="font-display text-[0.78rem] font-bold tracking-wide text-brand-500 uppercase">Quick answer</p>
+              <p className="mt-1 text-[1.05rem] text-ink text-pretty">The best time to visit {g.place} from Bengaluru is <strong>{g.best.toLowerCase()}</strong>. {pkg ? `Plan ${pkg.nights}` : 'Plan ten to fourteen nights'}{main ? `; the flight takes about ${timeText(flightMinutes(main))}` : ''}. {g.domestic ? 'You need only a photo ID, no visa.' : 'Indian passport holders need a visa or entry approval, which we handle.'}{from ? ` Packages start from ${inr(from)} ${pkg.priceNote || 'per guest'}.` : ''}</p>
+            </div>
+            <p className="mt-5 text-[1.08rem] leading-relaxed text-slate-700 text-pretty">{g.intro}</p>
             <dl className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3">
               {facts.map(([Icon, k, v]) => (
                 <div key={k} className="rounded-2xl border border-slate-200 bg-white p-4">

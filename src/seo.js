@@ -15,7 +15,7 @@
 import { BIZ, FAQS, PACKAGES, TIERS } from './data/site.js'
 import { UMRAH_FAQS } from './data/umrah.js'
 import { VISAS } from './data/visas.js'
-import { GUIDES, GUIDE_IDS, guideLabel, guidePath } from './data/guides.js'
+import { GUIDES, GUIDE_IDS, GUIDE_UPDATED, guideLabel, guidePath } from './data/guides.js'
 import { ORIGIN, ROUTES_FROM_BLR, distanceKm, flightMinutes, routeBySlug, routeFaqs, routePath, timeText } from './data/routes.js'
 
 /** FAQs that are visible on a page get matching FAQPage structured data. */
@@ -294,6 +294,8 @@ export function jsonLdFor(path, { faqs, pkg } = {}) {
       '@type': 'Article',
       '@id': `${canonicalFor(path)}#article`,
       headline: gd.h1,
+      datePublished: GUIDE_UPDATED,
+      dateModified: GUIDE_UPDATED,
       description: desc,
       mainEntityOfPage: { '@id': `${canonicalFor(path)}#webpage` },
       author: { '@id': AGENCY_ID },
