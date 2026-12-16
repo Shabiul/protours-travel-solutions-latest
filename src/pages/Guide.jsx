@@ -1,8 +1,9 @@
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { CalendarDays, Clock, FileCheck2, IndianRupee, MapPin, MessageCircle, Moon, Phone, Plane, ShieldCheck, Sun, Users } from 'lucide-react'
+import { CalendarDays, Check, Clock, FileCheck2, IndianRupee, MapPin, MessageCircle, Moon, Phone, Plane, RotateCcw, ShieldCheck, Sun, Users } from 'lucide-react'
 
 import { BIZ, waLink } from '../data/site.js'
-import { GUIDES, guideLabel, guidePath } from '../data/guides.js'
+import { GUIDES, MONTH_NAMES, PACK_EXTRAS, RATING_TEXT, guideLabel, guidePath, monthRating } from '../data/guides.js'
 import { flightMinutes, routeBySlug, routePath, timeDifference, timeText, visaFor } from '../data/routes.js'
 import { usePackages, useVisas } from '../lib/content.js'
 import { fromPrice } from '../seo.js'
@@ -16,6 +17,116 @@ const H2 = 'font-display text-[1.45rem] md:text-[1.7rem] text-ink'
 const EYEBROW = 'font-display text-[0.72rem] font-bold tracking-[0.18em] text-brand-500 uppercase'
 const inr = (n) => `₹${Number(n).toLocaleString('en-IN')}`
 const SEASON_ICON = [Sun, CalendarDays, Moon, CalendarDays]
+
+const RATING_STYLE = {
+  2: 'border-emerald-500 bg-emerald-50 text-emerald-900',
+  1: 'border-amber-400 bg-amber-50 text-amber-900',
+  0: 'border-slate-300 bg-slate-100 text-slate-500',
+}
+const RATING_DOT = { 2: 'bg-emerald-500', 1: 'bg-amber-400', 0: 'bg-slate-300' }
+
+/* Twelve month buttons coloured by how good the month is; tap one to read the verdict. */
+function MonthPlanner({ id, place }) {
+  const [m, setM] = useState(() => new Date().getMonth())
+  const r = monthRating(id, m)
+  return (
+    <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-5">
+      <p className="font-display font-bold text-ink">Pick your month</p>
+      <div role="group" aria-label={`Travel month for ${place}`} className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-12">
+        {MONTH_NAMES.map((name, i) => (
+          <button key={name} type="button" aria-pressed={i === m} onClick={() => setM(i)}
+            className={`rounded-xl border px-1 py-2 text-[0.82rem] font-bold transition ${RATING_STYLE[monthRating(id, i)]} ${i === m ? 'ring-2 ring-navy-950 ring-offset-1' : 'opacity-80 hover:opacity-100'}`}>
+            {name.slice(0, 3)}
+          </button>
+        ))}
+      </div>
+      <p className="mt-3 flex items-center gap-2 text-[0.98rem] text-slate-700" aria-live="polite">
+        <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${RATING_DOT[r]}`} aria-hidden="true" />
+        <span><strong>{MONTH_NAMES[m]}:</strong> {RATING_TEXT[r]}.</span>
+      </p>
+      <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[0.78rem] text-slate-500">
+        {[[2, 'Best'], [1, 'Fine'], [0, 'Not ideal']].map(([k, t]) => <span key={t} className="inline-flex items-center gap-1.5"><span className={`h-2 w-2 rounded-full ${RATING_DOT[k]}`} aria-hidden="true" />{t}</span>)}
+      </p>
+    </div>
+  )
+}
+
+/* A packing and documents checklist; ticks are remembered in this browser, and what is left can be sent to WhatsApp. */
+function Checklist({ id, g }) {
+  const items = [
+    ...(g.domestic
+      ? ['Government photo ID for every adult']
+      : ['Passport valid for at least six months, with blank pages', 'Visa or entry approval printed or saved offline', 'Travel insurance certificate', 'Hotel and return-ticket copies']),
+    'Tickets and booking confirmations saved offline',
+    'Phone charger and a power bank',
+    'Regular medicines with prescriptions',
+    'Some cash and a backup card',
+    ...(PACK_EXTRAS[id] || []),
+  ]
+  const key = `pt-pack-${id}`
+  const [done, setDone] = useState([])
+  useEffect(() => { try { setDone(JSON.parse(localStorage.getItem(key)) || []) } catch { /* private mode: start empty */ } }, [key])
+  const save = (next) => { setDone(next); try { localStorage.setItem(key, JSON.stringify(next)) } catch { /* ignore */ } }
+  const toggle = (t) => save(done.includes(t) ? done.filter((x) => x !== t) : [...done, t])
+  const left = items.filter((t) => !done.includes(t))
+  const pct = Math.round(((items.length - left.length) / items.length) * 100)
+  const msg = `Hello Pro Tours and Travel Solutions, I am planning ${g.place}. Still to arrange:\n${left.map((t) => `- ${t}`).join('\n') || '- Nothing, all ready!'}\nCan you help?`
+  return (
+    <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-5">
+      <div className="flex items-center justify-between gap-3">
+        <p className="font-display font-bold text-ink">{items.length - left.length} of {items.length} ready</p>
+        <button type="button" onClick={() => save([])} className="inline-flex items-center gap-1.5 text-[0.85rem] font-semibold text-slate-500 hover:text-ink"><RotateCcw size={14} aria-hidden="true" />Reset</button>
+      </div>
+      <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Checklist progress"><div className="h-full rounded-full bg-brand-500 transition-all" style={{ width: `${pct}%` }} /></div>
+      <ul className="mt-4 grid gap-1 sm:grid-cols-2">
+        {items.map((t) => {
+          const on = done.includes(t)
+          return (
+            <li key={t}>
+              <label className="flex cursor-pointer items-start gap-3 rounded-lg p-2 text-[0.95rem] text-slate-700 hover:bg-slate-50">
+                <input type="checkbox" checked={on} onChange={() => toggle(t)} className="peer sr-only" />
+                <span aria-hidden="true" className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded border peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500 ${on ? 'border-brand-500 bg-brand-500 text-white' : 'border-slate-300 bg-white'}`}>{on && <Check size={13} />}</span>
+                <span className={on ? 'text-slate-400 line-through' : ''}>{t}</span>
+              </label>
+            </li>
+          )
+        })}
+      </ul>
+      <a href={waLink(msg)} target="_blank" rel="noopener noreferrer" className="btn btn-wa mt-4"><MessageCircle size={16} aria-hidden="true" /> Ask our desk about what is left</a>
+    </div>
+  )
+}
+
+/* "On this page" chips that follow the reader: the section in view is highlighted, a tap scrolls to it. */
+function SectionNav({ items }) {
+  const [active, setActive] = useState(items[0]?.[0])
+  useEffect(() => {
+    let raf = 0
+    const update = () => {
+      raf = 0
+      let cur = items[0]?.[0]
+      for (const [id] of items) { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top <= 170) cur = id }
+      setActive(cur)
+    }
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update) }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => { window.removeEventListener('scroll', onScroll); if (raf) cancelAnimationFrame(raf) }
+  }, [items])
+  const go = (e, id) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
+  return (
+    <nav aria-label="On this page" className="sticky top-[var(--nav-h,4.5rem)] z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+      <ul className="wrap flex gap-2 overflow-x-auto py-2.5 [scrollbar-width:none]">
+        {items.map(([id, label]) => (
+          <li key={id} className="shrink-0">
+            <a href={`#${id}`} onClick={(e) => go(e, id)} aria-current={active === id ? 'true' : undefined}
+              className={`block rounded-full px-3.5 py-1.5 text-[0.85rem] font-semibold transition ${active === id ? 'bg-navy-950 text-white' : 'text-slate-600 hover:bg-slate-100'}`}>{label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
 
 export default function Guide() {
   const { id } = useParams()
@@ -46,6 +157,7 @@ function GuideView({ id, g }) {
   const pkgPath = id === 'umrah-pkg' ? '/umrah' : `/packages/${id}`
   const msg = `Hello Pro Tours and Travel Solutions, I read your ${g.place} guide and would like a quote.\nTravel dates: \nNumber of travellers: `
   const related = g.related.map((x) => [x, GUIDES[x]]).filter(([, v]) => v)
+  const nav = [['when', 'When to go'], ['getting', 'Getting there'], ['docs', g.domestic ? 'What to carry' : 'Visa'], pkg && ['see', 'Highlights'], ['who', 'Who it suits'], ['tips', 'Tips'], ['pack', 'Checklist'], ['faq', 'FAQs']].filter(Boolean)
 
   const facts = [
     [Sun, 'Best time', g.best],
@@ -75,6 +187,7 @@ function GuideView({ id, g }) {
           </div>
         </div>
       </header>
+      <SectionNav items={nav} />
 
       <div className="wrap grid gap-14 py-12 lg:grid-cols-[1fr_21rem] lg:items-start">
         <div className="grid min-w-0 gap-14">
@@ -91,7 +204,7 @@ function GuideView({ id, g }) {
             {from && <p className="mt-3 text-[0.85rem] text-slate-500">The price is the lowest published tier and changes with dates, hotels and group size. We confirm the final price in writing before you book.</p>}
           </section>
 
-          <section>
+          <section id="when" className="scroll-mt-36">
             <p className={EYEBROW}>When to go</p>
             <h2 className={H2}>Best time to visit {g.place}</h2>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -106,9 +219,10 @@ function GuideView({ id, g }) {
                 )
               })}
             </div>
+            <MonthPlanner id={id} place={guideLabel(g)} />
           </section>
 
-          <section>
+          <section id="getting" className="scroll-mt-36">
             <p className={EYEBROW}>Getting there</p>
             <h2 className={H2}>How to reach {g.place} from Bengaluru</h2>
             <p className="mt-3 text-slate-700 text-pretty">{g.getting}</p>
@@ -121,7 +235,7 @@ function GuideView({ id, g }) {
             )}
           </section>
 
-          <section>
+          <section id="docs" className="scroll-mt-36">
             <p className={EYEBROW}>Before you go</p>
             <h2 className={H2}>{g.domestic ? 'What to carry' : `Visa and documents for ${g.place}`}</h2>
             {g.domestic ? (
@@ -138,7 +252,7 @@ function GuideView({ id, g }) {
           </section>
 
           {pkg && (
-            <section>
+            <section id="see" className="scroll-mt-36">
               <p className={EYEBROW}>What you will see</p>
               <h2 className={H2}>Highlights of our {g.place} package</h2>
               {pkg.highlights?.length > 0 && (
@@ -165,7 +279,7 @@ function GuideView({ id, g }) {
             </section>
           )}
 
-          <section>
+          <section id="who" className="scroll-mt-36">
             <p className={EYEBROW}>Is it for you</p>
             <h2 className={H2}>Who {g.place} suits</h2>
             <ul className="mt-4 grid gap-2.5 text-slate-700">
@@ -173,12 +287,18 @@ function GuideView({ id, g }) {
             </ul>
           </section>
 
-          <section>
+          <section id="tips" className="scroll-mt-36">
             <p className={EYEBROW}>Good to know</p>
             <h2 className={H2}>Practical tips for {g.place}</h2>
             <ul className="mt-4 grid gap-2.5 text-slate-700">
               {g.tips.map((t) => <li key={t} className="flex gap-3"><ShieldCheck size={18} className="mt-0.5 shrink-0 text-brand-500" aria-hidden="true" />{t}</li>)}
             </ul>
+          </section>
+
+          <section id="pack" className="scroll-mt-36">
+            <p className={EYEBROW}>Get ready</p>
+            <h2 className={H2}>{guideLabel(g)} packing and documents checklist</h2>
+            <Checklist id={id} g={g} />
           </section>
 
           {pkg && (
@@ -196,7 +316,7 @@ function GuideView({ id, g }) {
             </section>
           )}
 
-          <section>
+          <section id="faq" className="scroll-mt-36">
             <p className={EYEBROW}>FAQs</p>
             <h2 className={H2}>{guideLabel(g)}: questions travellers ask</h2>
             <div className="mt-3 border-t border-slate-200">

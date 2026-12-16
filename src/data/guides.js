@@ -273,3 +273,41 @@ export const GUIDES = {
 export const GUIDE_IDS = Object.keys(GUIDES)
 export const guidePath = (id) => `/destinations/${id}`
 export const guideLabel = (g) => g.place.replace(/^the /, '')
+
+/* Month-by-month suitability, January to December: 2 = best time, 1 = fine, 0 = not ideal (weather, crowds or closures).
+   Written to agree with each guide's season cards above. */
+export const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+const MONTH_RATINGS = {
+  dubai: '222100000122',
+  maldives: '222210000012',
+  bali: '001222222210',
+  singapore: '122211111111',
+  europe: '000122222101',
+  thailand: '221110000022',
+  kerala: '222110001222',
+  kashmir: '112222222211',
+  goldentriangle: '222100111222',
+  goa: '221110000122',
+  'umrah-pkg': '221111111122',
+}
+export const monthRating = (id, m) => Number(MONTH_RATINGS[id]?.[m] ?? 1)
+export const RATING_TEXT = {
+  2: 'One of the best months to go',
+  1: 'A good month, with some trade-offs',
+  0: 'Not the ideal month',
+}
+
+/* Extra items for the packing checklist, on top of the documents and basics every trip needs. */
+export const PACK_EXTRAS = {
+  dubai: ['Light layers for strongly air-conditioned malls', 'Modest clothing for mosques and older districts', 'Sunglasses and a hat for the desert'],
+  maldives: ['Reef-safe sunscreen', 'Rash guard and swimwear', 'Waterproof phone pouch'],
+  bali: ['Sarong for temple visits', 'Insect repellent', 'Light rain jacket'],
+  singapore: ['Compact umbrella', 'Comfortable walking shoes', 'Contactless bank card for the metro'],
+  europe: ['Travel insurance certificate', 'Layers and a light waterproof jacket', 'Plug adapter for European sockets', 'Some euros and a card for card-only places'],
+  thailand: ['Covered clothing for temples', 'Sunscreen and a hat', 'Light rain jacket'],
+  kerala: ['Light rain jacket', 'Insect repellent', 'Comfortable shoes for hill walks'],
+  kashmir: ['Warm layers, even in summer evenings', 'Postpaid SIM or offline maps', 'Comfortable shoes for meadow walks'],
+  goldentriangle: ['Sun hat and water bottle', 'Easy-to-remove shoes for monuments', 'Small notes for tips'],
+  goa: ['Swimwear and sunscreen', 'Flip-flops', 'Light cover-up for churches'],
+  'umrah-pkg': ['Ihram set and a belt bag', 'Meningitis vaccination certificate', 'Broken-in comfortable footwear', 'Small prayer book or dua list'],
+}
